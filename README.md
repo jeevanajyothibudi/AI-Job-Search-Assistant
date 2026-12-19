@@ -43,7 +43,7 @@ Users will be able to create accounts, securely log in, and manage their job sea
 ### Upcoming
 - [ ] Frontend registration and login integration
 - [ ] Job search functionality
-- [ ] Job application tracking
+- [x] Job application tracking
 - [ ] Resume upload and parsing
 - [ ] AI-powered job recommendations
 - [ ] Application dashboard
