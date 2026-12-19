@@ -1,13 +1,18 @@
+
 from fastapi import FastAPI
 from app.api.auth import router as auth_router
+from app.api.job import router as job_router
 
 app = FastAPI(
     title="AI Job Search Assistant",
     description="An intelligent platform to help users find jobs and manage applications.",
-    version="1.0.0"
+    version="1.0.0",
+    swagger_ui_parameters={"persistAuthorization": True}
 )
 
 app.include_router(auth_router)
+app.include_router(job_router)
+
 
 @app.get("/")
 def home():
@@ -15,6 +20,7 @@ def home():
         "message": "Welcome to AI Job Search Assistant!",
         "status": "running"
     }
+
 
 @app.get("/health")
 def health_check():

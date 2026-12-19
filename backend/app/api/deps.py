@@ -40,14 +40,18 @@ def get_current_user(
                 detail="Invalid authentication token"
             )
 
-    except JWTError:
+        user_id = int(user_id)
+
+    except (JWTError, ValueError, TypeError) as error:
+        
+
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired token"
         )
 
     user = db.query(User).filter(
-        User.id == int(user_id)
+        User.id == user_id
     ).first()
 
     if user is None:
