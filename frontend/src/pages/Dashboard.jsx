@@ -58,10 +58,14 @@ export default function Dashboard() {
             <p>Total saved jobs: {jobs.length}</p>
           </div>
 
-          <div className="dashboard-card">
-            <h3>Resume</h3>
-            <p>Upload and analyse your resume.</p>
-          </div>
+          <div
+  className="dashboard-card"
+  onClick={() => navigate("/resume")}
+  style={{ cursor: "pointer" }}
+>
+  <h3>Resume</h3>
+  <p>Upload and analyse your resume.</p>
+</div>
 
           <div className="dashboard-card">
             <h3>AI Job Matching</h3>

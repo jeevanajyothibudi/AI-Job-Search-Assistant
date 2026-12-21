@@ -11,13 +11,14 @@ export default function JobForm() {
     company_name: "",
     job_title: "",
     location: "",
-    description: "",
+    job_description: "",
     status: "Applied",
   });
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
+  const [fetchFailed, setFetchFailed] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -30,11 +31,12 @@ export default function JobForm() {
           company_name: data.company_name || "",
           job_title: data.job_title || "",
           location: data.location || "",
-          description: data.description || "",
+          job_description: data.job_description || "",
           status: data.status || "Applied",
         });
       } catch (err) {
         setError(err.message);
+        setFetchFailed(true);
       } finally {
         setFetching(false);
       }
@@ -44,10 +46,12 @@ export default function JobForm() {
   }, [id]);
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
   }
 
   async function handleSubmit(e) {
@@ -89,6 +93,7 @@ export default function JobForm() {
 
         <form onSubmit={handleSubmit}>
           <label>Company Name</label>
+
           <input
             name="company_name"
             value={form.company_name}
@@ -97,6 +102,7 @@ export default function JobForm() {
           />
 
           <label>Job Title</label>
+
           <input
             name="job_title"
             value={form.job_title}
@@ -105,6 +111,7 @@ export default function JobForm() {
           />
 
           <label>Location</label>
+
           <input
             name="location"
             value={form.location}
@@ -112,21 +119,33 @@ export default function JobForm() {
           />
 
           <label>Job Description</label>
+
           <textarea
-            name="description"
-            value={form.description}
+            name="job_description"
+            value={form.job_description}
             onChange={handleChange}
             rows={5}
+            placeholder="Paste the job description here..."
           />
 
           <label>Application Status</label>
-          <input
+
+          <select
             name="status"
             value={form.status}
             onChange={handleChange}
-          />
+          >
+            <option value="Saved">Saved</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offered">Offered</option>
+            <option value="Rejected">Rejected</option>
+          </select>
 
-          <button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            disabled={loading || fetchFailed}
+          >
             {loading
               ? "Saving..."
               : isEditing
