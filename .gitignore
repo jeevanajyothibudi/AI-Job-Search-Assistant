@@ -16,7 +16,7 @@ __pycache__/
 # Logs
 *.log
 
-uploads/ 
+uploads/ and
  *.pdf
 
 # Frontend
