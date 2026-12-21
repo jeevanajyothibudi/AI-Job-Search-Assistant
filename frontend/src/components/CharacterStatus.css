@@ -1,0 +1,252 @@
+/* CHARACTER STATUS PANEL */
+
+.character-status {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px;
+  margin: 24px 0;
+  color: #ffffff;
+  background: var(--status-bg);
+  border: 1px solid var(--status-accent);
+  box-shadow: 0 0 22px var(--status-glow);
+  animation: characterStatusAppear 0.5s ease-out;
+}
+
+/* SOLO LEVELING THEME */
+
+.character-status.arise {
+  --status-accent: #38d9ff;
+  --status-glow: rgba(56, 217, 255, 0.2);
+  --status-bg: linear-gradient(135deg, #071322, #0b2138);
+  --status-track: #19364d;
+  --status-muted: #9ab6ce;
+}
+
+/* ONE PIECE THEME */
+
+.character-status.grandline {
+  --status-accent: #facc15;
+  --status-glow: rgba(250, 204, 21, 0.2);
+  --status-bg: linear-gradient(135deg, #10282e, #292b1b);
+  --status-track: #504523;
+  --status-muted: #d1c7a0;
+
+  border-radius: 12px;
+}
+
+/* HOLOGRAPHIC CORNERS */
+
+.character-status.arise::before,
+.character-status.arise::after {
+  content: "";
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  pointer-events: none;
+}
+
+.character-status.arise::before {
+  top: -3px;
+  left: -3px;
+  border-top: 3px solid var(--status-accent);
+  border-left: 3px solid var(--status-accent);
+}
+
+.character-status.arise::after {
+  bottom: -3px;
+  right: -3px;
+  border-bottom: 3px solid var(--status-accent);
+  border-right: 3px solid var(--status-accent);
+}
+
+/* STATUS HEADING */
+
+.character-status-heading {
+  color: var(--status-accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--status-track);
+}
+
+/* CHARACTER IMAGE AND INFORMATION */
+
+.character-status-main {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 24px 0;
+}
+
+.character-status-image {
+  width: 120px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 15px var(--status-glow));
+}
+
+.character-status-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.character-class {
+  font-size: 11px;
+  color: var(--status-muted);
+  letter-spacing: 2px;
+}
+
+.character-status-info h2 {
+  font-size: 36px;
+  margin: 10px 0;
+  color: var(--status-accent);
+  text-shadow: 0 0 18px var(--status-glow);
+}
+
+.character-status-info h3 {
+  font-size: 16px;
+  margin: 0;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+/* EXPERIENCE AND ACHIEVEMENTS */
+
+.character-status-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.character-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--status-track);
+}
+
+.character-stat span {
+  font-size: 11px;
+  color: var(--status-muted);
+  letter-spacing: 1.5px;
+}
+
+.character-stat strong {
+  color: var(--status-accent);
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+/* PROGRESS BAR */
+
+.character-progress-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--status-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.character-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 10px;
+  background: var(--status-track);
+  overflow: hidden;
+}
+
+.character-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: var(--status-accent);
+  box-shadow: 0 0 15px var(--status-accent);
+  transition: width 0.8s ease;
+  animation: characterProgressAppear 1s ease-out;
+}
+
+.character-next-rank {
+  color: var(--status-muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* FOOTER */
+
+.character-status-footer {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--status-track);
+  color: var(--status-accent);
+  font-size: 12px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+/* ANIMATIONS */
+
+@keyframes characterStatusAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes characterProgressAppear {
+  from {
+    width: 0;
+  }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+  .character-status {
+    padding: 18px;
+  }
+
+  .character-status-main {
+    gap: 15px;
+  }
+
+  .character-status-image {
+    width: 80px;
+    height: 110px;
+  }
+
+  .character-status-info h2 {
+    font-size: 26px;
+  }
+
+  .character-status-info h3 {
+    font-size: 13px;
+  }
+
+  .character-stat {
+    padding: 12px;
+  }
+
+  .character-stat strong {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-status,
+  .character-progress-fill {
+    animation: none;
+    transition: none;
+  }
+}
