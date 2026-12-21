@@ -8,6 +8,8 @@ import {
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import JobForm from "./pages/JobForm";
+import JobDetails from "./pages/JobDetails";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import "./App.css";
@@ -27,6 +29,33 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/jobs/add"
+          element={
+            <ProtectedRoute>
+              <JobForm />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/jobs/:id"
+          element={
+            <ProtectedRoute>
+              <JobDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/jobs/:id/edit"
+          element={
+            <ProtectedRoute>
+              <JobForm />
             </ProtectedRoute>
           }
         />
