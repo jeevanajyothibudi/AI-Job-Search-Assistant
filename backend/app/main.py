@@ -1,5 +1,11 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
+
+from slowapi.errors import RateLimitExceeded
+
+from app.core.config import settings
+from app.core.rate_limiter import limiter
 
 from app.api.auth import router as auth_router
 from app.api.job import router as job_router
@@ -15,18 +21,38 @@ app = FastAPI(
 )
 
 
+# Configure Rate Limiter
+app.state.limiter = limiter
+
+
+# Custom Rate Limit Error Handler
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(
+    request: Request,
+    exc: RateLimitExceeded
+):
+    return JSONResponse(
+        status_code=429,
+        content={
+            "detail": (
+                "Too many login attempts. "
+                "Please try again later."
+            )
+        }
+    )
+
+
+# Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+# Register API Routers
 app.include_router(auth_router)
 app.include_router(job_router)
 app.include_router(resume_router)

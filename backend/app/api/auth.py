@@ -1,8 +1,13 @@
-from app.api.deps import get_current_user
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Request,
+    status
+)
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.schemas.user import (
     UserCreate,
@@ -15,6 +20,8 @@ from app.core.security import (
     verify_password,
     create_access_token
 )
+from app.core.rate_limiter import limiter
+
 
 router = APIRouter(
     prefix="/auth",
@@ -57,9 +64,11 @@ def register_user(
     return new_user
 
 
-# User Login
+# User Login with Rate Limiting
 @router.post("/login", response_model=TokenResponse)
+@limiter.limit("5/minute")
 def login_user(
+    request: Request,
     user_credentials: UserLogin,
     db: Session = Depends(get_db)
 ):
@@ -84,6 +93,7 @@ def login_user(
         "access_token": access_token,
         "token_type": "bearer"
     }
+
 
 # Get Logged-in User Details
 @router.get("/me", response_model=UserResponse)

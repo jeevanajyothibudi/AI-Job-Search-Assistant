@@ -1,19 +1,48 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
+    # Database configuration
     DB_USER: str
     DB_PASSWORD: str
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
     DB_NAME: str = "job_assistant"
 
+    # Authentication configuration
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
+    # CORS configuration
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,http://127.0.0.1:5173"
+    )
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        if len(value.encode("utf-8")) < 32:
+            raise ValueError(
+                "SECRET_KEY must be at least 32 bytes long."
+            )
+
+        return value
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
+
     model_config = SettingsConfigDict(
         env_file=".env",
-        env_file_encoding="utf-8"
+        env_file_encoding="utf-8",
+        hide_input_in_errors=True
     )
+
 
 settings = Settings()
