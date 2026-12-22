@@ -13,3 +13,4 @@ bcrypt==5.1.0
 python-jose[cryptography]==3.5.0
 slowapi==0.1.10
 alembic==1.20.1
+httpx==0.29.0

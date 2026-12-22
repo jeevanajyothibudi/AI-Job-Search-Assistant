@@ -1,0 +1,59 @@
+import httpx
+from app.core.config import settings
+
+
+async def fetch_jobs(
+    title: str,
+    location: str = "",
+    results_per_page: int = 10
+):
+    if not settings.ADZUNA_APP_ID or not settings.ADZUNA_APP_KEY:
+        raise RuntimeError("Adzuna credentials are missing.")
+
+    url = (
+        "https://api.adzuna.com/v1/api/jobs/"
+        f"{settings.ADZUNA_COUNTRY}/search/1"
+    )
+
+    params = {
+        "app_id": settings.ADZUNA_APP_ID,
+        "app_key": settings.ADZUNA_APP_KEY,
+        "what": title,
+        "where": location,
+        "results_per_page": max(1, min(results_per_page, 20)),
+        "sort_by": "date"
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.get(url, params=params)
+            response.raise_for_status()
+            data = response.json()
+
+    except httpx.HTTPStatusError as exc:
+        raise RuntimeError(
+            f"Adzuna API error: {exc.response.status_code}"
+        ) from None
+
+    except httpx.RequestError:
+        raise RuntimeError(
+            "Unable to connect to Adzuna."
+        ) from None
+
+    jobs = []
+
+    for job in data.get("results", []):
+        jobs.append({
+            "external_id": job.get("id"),
+            "job_title": job.get("title"),
+            "company_name": job.get("company", {}).get("display_name"),
+            "location": job.get("location", {}).get("display_name"),
+            "job_description": job.get("description"),
+            "job_url": job.get("redirect_url"),
+            "salary_min": job.get("salary_min"),
+            "salary_max": job.get("salary_max"),
+            "posted_at": job.get("created"),
+            "source": "Adzuna"
+        })
+
+    return jobs

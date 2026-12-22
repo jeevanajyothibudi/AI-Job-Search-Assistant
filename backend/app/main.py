@@ -12,6 +12,7 @@ from app.api.job import router as job_router
 from app.api.resume import router as resume_router
 from app.api.reward import router as reward_router
 
+from app.api.discover import router as discover_router
 
 app = FastAPI(
     title="AI Job Search Assistant",
@@ -57,6 +58,7 @@ app.include_router(auth_router)
 app.include_router(job_router)
 app.include_router(resume_router)
 app.include_router(reward_router)
+app.include_router(discover_router)
 
 
 @app.get("/")
