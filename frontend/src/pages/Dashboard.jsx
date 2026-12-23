@@ -339,27 +339,19 @@ export default function Dashboard() {
             <span>→</span>
           </button>
 
-<article className="anime-feature-card">
-  <span>🔮</span>
-
-  <div>
-    <h3>AI Job Discovery</h3>
-    <p>
-      Discover opportunities matching your skills.
-    </p>
-    <button
+<button
   className="anime-feature-card"
   onClick={() => navigate("/discover")}
 >
   <span>🔮</span>
+
   <div>
     <h3>AI Job Discovery</h3>
     <p>Discover opportunities matching your skills.</p>
   </div>
+
   <span>→</span>
 </button>
-  </div>
-</article>
 
         </section>
 
