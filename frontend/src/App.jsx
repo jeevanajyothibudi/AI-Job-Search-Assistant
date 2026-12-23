@@ -12,6 +12,7 @@ import JobForm from "./pages/JobForm";
 import JobDetails from "./pages/JobDetails";
 import Resume from "./pages/Resume";
 import ProtectedRoute from "./components/ProtectedRoute";
+import DiscoverJobs from "./pages/DiscoverJobs";
 
 import "./App.css";
 
@@ -66,6 +67,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Resume />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/discover"
+          element={
+            <ProtectedRoute>
+              <DiscoverJobs />
             </ProtectedRoute>
           }
         />

@@ -9,6 +9,8 @@ from app.models.resume import Resume
 from app.core.matcher import calculate_match
 from app.schemas.resume import MatchResponse
 from app.services.reward_service import award_reward
+from datetime import date
+from sqlalchemy.exc import IntegrityError
 
 
 router = APIRouter(
@@ -29,37 +31,92 @@ def create_job(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    def find_existing_job():
+        return db.query(JobApplication).filter(
+            JobApplication.user_id == current_user.id,
+            JobApplication.source == job.source,
+            JobApplication.external_id == job.external_id
+        ).with_for_update().first()
+
+    def handle_existing_job(existing_job):
+        if (
+            job.status == "Applied"
+            and existing_job.status == "Saved"
+        ):
+            existing_job.status = "Applied"
+
+            existing_job.application_date = (
+                job.application_date or date.today()
+            )
+
+            award_reward(
+                db=db,
+                user_id=current_user.id,
+                job_id=existing_job.id,
+                action="Applied"
+            )
+
+        db.commit()
+        db.refresh(existing_job)
+
+        return existing_job
+
+    # Check whether external job already exists
+    if job.source and job.external_id:
+        existing_job = find_existing_job()
+
+        if existing_job:
+            return handle_existing_job(existing_job)
+
+    # Create a new job application
+    job_data = job.model_dump()
+
+    if (
+        job.status == "Applied"
+        and not job_data["application_date"]
+    ):
+        job_data["application_date"] = date.today()
+
     new_job = JobApplication(
-        **job.model_dump(),
+        **job_data,
         user_id=current_user.id
     )
 
-    db.add(new_job)
+    try:
+        db.add(new_job)
+        db.flush()
 
-    # Generate job ID before awarding rewards
-    db.flush()
-
-    # Reward for saving a new job
-    award_reward(
-        db=db,
-        user_id=current_user.id,
-        job_id=new_job.id,
-        action="Saved"
-    )
-
-    # Reward for the selected application status
-    if new_job.status != "Saved":
         award_reward(
             db=db,
             user_id=current_user.id,
             job_id=new_job.id,
-            action=new_job.status
+            action="Saved"
         )
 
-    db.commit()
-    db.refresh(new_job)
+        if new_job.status != "Saved":
+            award_reward(
+                db=db,
+                user_id=current_user.id,
+                job_id=new_job.id,
+                action=new_job.status
+            )
 
-    return new_job
+        db.commit()
+        db.refresh(new_job)
+
+        return new_job
+
+    except IntegrityError:
+        db.rollback()
+
+        # Handle simultaneous duplicate requests
+        if job.source and job.external_id:
+            existing_job = find_existing_job()
+
+            if existing_job:
+                return handle_existing_job(existing_job)
+
+        raise
 
 
 # GET ALL JOBS

@@ -188,10 +188,11 @@ export default function Dashboard() {
             ＋ {isArise ? "New Quest" : "New Mission"}
           </button>
 
-          <button disabled>
-            🔍 Discover Jobs
-            <small>Coming soon</small>
+          <button onClick={() => navigate("/discover")}>
+               Discover jobs
+
           </button>
+
 
         </nav>
 

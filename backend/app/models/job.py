@@ -1,7 +1,7 @@
-
 from sqlalchemy import (
     Column, Integer, String, Text,
-    ForeignKey, DateTime, Date, func
+    ForeignKey, DateTime, Date, func,
+    UniqueConstraint
 )
 
 from app.core.database import Base
@@ -9,6 +9,15 @@ from app.core.database import Base
 
 class JobApplication(Base):
     __tablename__ = "job_applications"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "source",
+            "external_id",
+            name="unique_user_external_job"
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
 
@@ -26,7 +35,14 @@ class JobApplication(Base):
     job_url = Column(Text)
     job_description = Column(Text)
 
-    status = Column(String(50), default="Saved", nullable=False)
+    source = Column(String(50), nullable=True)
+    external_id = Column(String(150), nullable=True)
+
+    status = Column(
+        String(50),
+        default="Saved",
+        nullable=False
+    )
 
     application_date = Column(Date)
     deadline = Column(Date)

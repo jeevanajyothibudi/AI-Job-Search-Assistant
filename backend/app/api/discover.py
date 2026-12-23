@@ -1,10 +1,15 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_db, get_current_user
+from app.models.user import User
+from app.models.resume import Resume
+from app.core.matcher import calculate_match
 from app.services.adzuna_service import fetch_jobs
 from app.services.job_filter import filter_jobs
+
 
 router = APIRouter(
     prefix="/discover",
@@ -24,7 +29,8 @@ async def discover_jobs(
         "experienced",
         "unknown"
     ] = "all",
-    current_user=Depends(get_current_user)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     try:
         jobs = await fetch_jobs(
@@ -38,13 +44,6 @@ async def discover_jobs(
             experience_level
         )
 
-        return {
-            "total_fetched": len(jobs),
-            "count": len(filtered_jobs),
-            "experience_level": experience_level,
-            "jobs": filtered_jobs
-        }
-
     except RuntimeError as error:
         print(f"[ADZUNA ERROR] {error}")
 
@@ -52,3 +51,47 @@ async def discover_jobs(
             status_code=502,
             detail="Unable to fetch jobs from Adzuna."
         ) from None
+
+    # Fetch only the logged-in user's resume
+    resume = db.query(Resume).filter(
+        Resume.user_id == current_user.id
+    ).first()
+
+    resume_skills = []
+
+    if resume and resume.skills:
+        resume_skills = [
+            skill.strip()
+            for skill in resume.skills.split(",")
+            if skill.strip()
+        ]
+
+    # Calculate skill compatibility
+    for job in filtered_jobs:
+
+        job["match_score"] = None
+        job["matched_skills"] = []
+        job["missing_skills"] = []
+        job["job_skills"] = []
+
+        if resume_skills:
+            result = calculate_match(
+                job.get("job_description") or "",
+                resume_skills
+            )
+
+            job["job_skills"] = result["job_skills"]
+            job["matched_skills"] = result["matched_skills"]
+            job["missing_skills"] = result["missing_skills"]
+
+            if result["job_skills"]:
+                job["match_score"] = result["match_score"]
+
+    return {
+        "total_fetched": len(jobs),
+        "count": len(filtered_jobs),
+        "experience_level": experience_level,
+        "has_resume": resume is not None,
+        "has_resume_skills": bool(resume_skills),
+        "jobs": filtered_jobs
+    }
