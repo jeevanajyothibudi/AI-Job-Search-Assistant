@@ -1,21 +1,36 @@
 # AI Job Search Assistant 🚀
 
-A full-stack job application tracker that parses your resume, scores how well you match each job, and turns your job hunt into an anime-style progression game, with XP, bounties and hunter ranks (E → S).
+A full-stack job search and application tracking platform that discovers job opportunities, extracts resume skills, calculates resume-to-job match scores, and gamifies the job search experience with anime-inspired themes, XP, bounties and hunter ranks.
 
-> **Status:** Phase 1 (foundation) complete. Phase 2 (smarter matching and deployment) is planned.
-
-<!-- Add a dashboard screenshot or GIF here, for example: ![Dashboard](docs/dashboard.png) -->
+> **Status:** Core application, job discovery, resume matching and gamified dashboard implemented. Further enhancements and deployment planned.
 
 ## ✨ Features
 
-- **Authentication:** registration and login with bcrypt-hashed passwords and JWT access tokens. Login is rate-limited.
-- **Job tracking:** full CRUD for job applications (Saved, Applied, Interview, Offered, and more), scoped to the logged-in user.
-- **Resume parsing:** upload a PDF resume (max 5 MB, validated by extension and file header). Skills are extracted with PyMuPDF and a curated skill list with aliases (ML, sklearn, DSA, and so on).
-- **Resume-to-job matching:** paste a job description and get a match score, matched skills and missing skills.
-- **Anime XP and bounty system:** each status change earns XP and bounty. Rewards are idempotent, so repeating an action never farms points.
-- **Career dashboard:** level, hunter rank, rank progress, total XP and bounty.
-- **Security hardening:** `SECRET_KEY` must be at least 32 bytes, CORS is restricted, and secrets live in `.env`.
-- **Database migrations:** schema managed with Alembic.
+- **Authentication:** Registration and login with bcrypt-hashed passwords, JWT access tokens and login rate limiting.
+- **Live Job Discovery:** Discover external job opportunities using the Adzuna API.
+- **Job Filtering:** Search opportunities and filter by experience.
+- **Application Tracking:** Create, view, update and delete job applications.
+- **Resume Parsing:** Upload PDF resumes and extract technical skills using PyMuPDF.
+- **Skill Matching:** Calculate match scores and identify matched and missing skills using deterministic keyword-based matching.
+- **Anime Dashboard:** Switch between Arise and Grand Line themes.
+- **Gamification:** Earn XP, bounties, levels and hunter ranks based on application progress.
+- **Duplicate Prevention:** External job identity tracking helps prevent duplicate saved opportunities.
+- **Security:** Restricted CORS, environment-based secrets and authenticated endpoints.
+- **Database Migrations:** Schema management using Alembic.
+
+## 📸 Dashboard Preview
+
+### ⚔️ Arise Mode
+
+![Arise Dashboard](docs/arise-dashboard.png)
+
+### 🏴‍☠️ Grand Line Mode
+
+![Grand Line Dashboard](docs/grandline-dashboard.png)
+
+### 🔍 Job Discovery
+
+![Job Discovery](docs/job-discovery.png)
 
 ## 🛠️ Tech Stack
 
@@ -24,46 +39,66 @@ A full-stack job application tracker that parses your resume, scores how well yo
 | Frontend | React 19, Vite, React Router |
 | Backend | Python, FastAPI, SQLAlchemy, Pydantic |
 | Database | PostgreSQL, Alembic |
-| Auth and security | JWT (python-jose), bcrypt (passlib), slowapi rate limiting |
-| Resume parsing | PyMuPDF |
+| Authentication | JWT, bcrypt, passlib |
+| Rate Limiting | slowapi |
+| Resume Parsing | PyMuPDF |
+| Job Discovery | Adzuna API |
+| Skill Matching | Python, Regular Expressions, Skill Aliases |
+| Version Control | Git, GitHub |
 
-## 🧠 How matching works
+## 🧠 How Matching Works
 
-1. The resume text is scanned for skills from a curated list (word-boundary regex, case-insensitive, with alias support; `C` is matched case-sensitively and never matches `C++` or `C#`).
-2. The same extractor runs on the job description.
-3. `match_score = matched skills / skills required by the job × 100`.
+1. Extract text from the uploaded PDF resume.
+2. Identify technical skills using a curated skill list, regular expressions and aliases.
+3. Extract required skills from the job description.
+4. Compare resume skills against job requirements.
+5. Calculate the match score and display matched and missing skills.
 
-This is deterministic skill-based matching. Semantic matching is planned for Phase 2.
+**Match Score = (Matched Skills / Required Skills) × 100**
 
-## 🎮 Reward rules
+The current implementation uses deterministic keyword-based matching. Machine learning, semantic matching and LLM integration are future enhancements.
+
+## 🎮 Reward System
 
 | Action | XP | Bounty |
-|---|---|---|
+|---|---:|---:|
 | Saved | 10 | 1,000 |
 | Applied | 50 | 5,000 |
 | Interview | 100 | 10,000 |
 | Offered | 500 | 50,000 |
 
-Hunter ranks by total XP: **E** (0) → **D** (100) → **C** (250) → **B** (500) → **A** (1000) → **S** (2000). Level = XP ÷ 100 + 1.
+Rewards are idempotent, preventing repeated actions from generating duplicate rewards.
+
+### Hunter Ranks
+
+| Rank | Required XP |
+|---|---:|
+| E | 0 |
+| D | 100 |
+| C | 250 |
+| B | 500 |
+| A | 1,000 |
+| S | 2,000 |
 
 ## 🔗 API Overview
 
-Interactive docs: `http://127.0.0.1:8000/docs`
+Interactive API documentation: http://127.0.0.1:8000/docs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Log in and receive a JWT |
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/login` | Login and receive JWT |
 | GET | `/auth/me` | Current user details |
-| POST | `/jobs/` | Create a job application |
-| GET | `/jobs/` | List your job applications |
-| GET | `/jobs/{id}` | Get one job application |
-| PATCH | `/jobs/{id}` | Update a job (status changes award XP) |
-| DELETE | `/jobs/{id}` | Delete a job application |
-| GET | `/jobs/{id}/match` | Match score against your resume |
-| POST | `/resume/upload` | Upload a PDF resume and extract skills |
-| GET | `/resume/me` | Get your parsed resume |
-| GET | `/rewards/me` | XP, bounty, level and rank progress |
+| GET | `/discover/jobs` | Discover external job opportunities |
+| POST | `/jobs/` | Create or save a job |
+| GET | `/jobs/` | List tracked jobs |
+| GET | `/jobs/{id}` | Retrieve job details |
+| PATCH | `/jobs/{id}` | Update job application |
+| DELETE | `/jobs/{id}` | Delete a job |
+| GET | `/jobs/{id}/match` | Resume-to-job match score |
+| POST | `/resume/upload` | Upload and parse resume |
+| GET | `/resume/me` | Retrieve parsed resume |
+| GET | `/rewards/me` | Retrieve XP, bounty and rank |
 | GET | `/health` | Health check |
 
 ## 📂 Project Structure
@@ -71,45 +106,61 @@ Interactive docs: `http://127.0.0.1:8000/docs`
 ```text
 AI-Job-Search-Assistant/
 ├── backend/
-│   ├── alembic/                # database migrations
+│   ├── alembic/
 │   ├── app/
-│   │   ├── api/                # auth, job, resume, reward routes
-│   │   ├── core/               # config, security, database, resume_parser, matcher, rate_limiter
-│   │   ├── models/             # SQLAlchemy models
-│   │   ├── schemas/            # Pydantic schemas
-│   │   ├── services/           # reward_service
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
 │   │   └── main.py
 │   ├── alembic.ini
 │   └── requirements.txt
 ├── frontend/
+│   ├── public/
+│   │   └── anime/
 │   ├── src/
-│   │   ├── components/         # JobCard, CharacterStatus, SystemNotification, ProtectedRoute
-│   │   ├── pages/              # Login, Register, Dashboard, JobForm, JobDetails, Resume
+│   │   ├── components/
+│   │   ├── pages/
 │   │   └── api.js
 │   └── .env.example
+├── docs/
 └── README.md
 ```
 
-## ⚙️ Setup
+## ⚙️ Local Setup
 
 ### Prerequisites
-Python 3.11+, Node.js 18+, PostgreSQL.
 
-### 1. Clone
+- Python 3.11+
+- Node.js compatible with the installed Vite version
+- PostgreSQL
+- Adzuna API credentials
+
+### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/jeevanajyothibudi/AI-Job-Search-Assistant.git
 cd AI-Job-Search-Assistant
 ```
 
-### 2. Backend
-```bash
+### 2. Backend Setup
+
+```powershell
 cd backend
 python -m venv .venv
-# Windows: .\.venv\Scripts\Activate.ps1   |  macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Create `backend/.env`:
+For macOS/Linux, activate the virtual environment using:
+
+```bash
+source .venv/bin/activate
+```
+
+Create a `backend/.env` file:
+
 ```env
 DB_USER=postgres
 DB_PASSWORD=your_postgresql_password
@@ -117,39 +168,103 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=job_assistant
 
-SECRET_KEY=generate_a_random_string_of_at_least_32_characters
+SECRET_KEY=your_generated_secret_key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
-```
-Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Never commit `.env`.
 
-Create the database, run migrations and start the server:
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+```
+
+Generate a secure secret key:
+
 ```bash
-# in psql: CREATE DATABASE job_assistant;
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Obtain Adzuna credentials from https://developer.adzuna.com/.
+
+Never commit actual API keys, database passwords or `.env` files.
+
+Create the PostgreSQL database:
+
+```sql
+CREATE DATABASE job_assistant;
+```
+
+Run migrations and start the backend:
+
+```bash
 alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
-### 3. Frontend
-```bash
+Backend: http://127.0.0.1:8000
+
+### 3. Frontend Setup
+
+Open a new terminal from the project root:
+
+```powershell
 cd frontend
-cp .env.example .env     # VITE_API_URL=http://127.0.0.1:8000
+Copy-Item .env.example .env
 npm install
-npm run dev              # http://localhost:5173
+npm run dev
 ```
+
+Ensure the frontend environment contains:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+Frontend: http://localhost:5173
+
+## 🧪 Testing
+
+Current validation includes:
+
+- Frontend production build
+- Frontend lint checks
+- Job discovery test scripts
+- Experience filtering test scripts
+
+Live API and database integration testing should also be performed before production deployment.
 
 ## 🗺️ Roadmap
 
-**Phase 1: Foundation ✅**
-Auth, job management, resume upload and skill extraction, resume-to-job matching, anime XP system, security hardening, Alembic migrations.
+### Implemented
 
-**Phase 2: Planned**
-- [ ] Semantic matching (TF-IDF cosine similarity) alongside skill overlap
-- [ ] LLM-generated skill-gap advice and cover letter drafts
-- [ ] Automated tests (pytest)
-- [ ] Docker setup and live deployment
+- [x] Authentication and authorization
+- [x] Job application management
+- [x] PDF resume parsing
+- [x] Keyword-based skill matching
+- [x] Anime-themed dashboard
+- [x] XP and bounty reward system
+- [x] PostgreSQL database integration
+- [x] Alembic migrations
+- [x] External job discovery
+- [x] Experience filtering
+- [x] Duplicate job prevention
+
+### Future Enhancements
+
+- [ ] Improve skill extraction accuracy
+- [ ] Strengthen registration validation
+- [ ] Semantic resume matching
+- [ ] AI-generated skill-gap recommendations
+- [ ] AI-generated cover letter drafts
+- [ ] Assisted job application workflows
+- [ ] Comprehensive automated testing
+- [ ] Docker containerization
+- [ ] Cloud deployment
 
 ## 👩‍💻 Author
 
 **Jeevana Jyothi Budi**
+
 GitHub: [@jeevanajyothibudi](https://github.com/jeevanajyothibudi)
+
+---
+
+Built with Python, React and a love for anime. ⚔️🏴‍☠️
