@@ -24,9 +24,7 @@ A full-stack job search and application tracking platform that discovers job opp
 
 ![Arise Dashboard](docs/arise-dashboard.png)
 
-### 🏴‍☠️ Grand Line Mode
 
-![Grand Line Dashboard](docs/grandline-dashboard.png)
 
 ### 🔍 Job Discovery
 
