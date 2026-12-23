@@ -1,3 +1,4 @@
+
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -8,7 +9,9 @@ from app.models.user import User
 from app.models.resume import Resume
 from app.core.matcher import calculate_match
 from app.services.adzuna_service import fetch_jobs
-from app.services.job_filter import filter_jobs
+from app.services.job_filter import filter_jobs,filter_by_freshness
+from app.core.config import settings
+from app.services.mock_job_service import fetch_mock_jobs
 
 
 router = APIRouter(
@@ -21,7 +24,8 @@ router = APIRouter(
 async def discover_jobs(
     title: str = Query(..., min_length=2, max_length=100),
     location: str = Query("", max_length=100),
-    limit: int = Query(10, ge=1, le=20),
+    limit: int = Query(10, ge=1, le=50),
+    freshness: Literal["all", "1h", "24h", "7d"] = "all",
     experience_level: Literal[
         "all",
         "entry_level",
@@ -33,23 +37,34 @@ async def discover_jobs(
     current_user: User = Depends(get_current_user)
 ):
     try:
-        jobs = await fetch_jobs(
-            title=title.strip(),
-            location=location.strip(),
-            results_per_page=limit
-        )
+        if settings.MOCK_JOBS_ENABLED:
+            jobs = await fetch_mock_jobs(
+                title=title.strip(),
+                location=location.strip(),
+                results_per_page=limit
+            )
+        else:
+            jobs = await fetch_jobs(
+                title=title.strip(),
+                location=location.strip(),
+                results_per_page=limit
+            )
 
         filtered_jobs = filter_jobs(
             jobs,
             experience_level
         )
+        filtered_jobs = filter_by_freshness(
+    filtered_jobs,
+    freshness
+)
 
     except RuntimeError as error:
-        print(f"[ADZUNA ERROR] {error}")
+        print(f"[JOB DISCOVERY ERROR] {error}")
 
         raise HTTPException(
             status_code=502,
-            detail="Unable to fetch jobs from Adzuna."
+            detail="Unable to fetch jobs."
         ) from None
 
     # Fetch only the logged-in user's resume
@@ -88,6 +103,8 @@ async def discover_jobs(
                 job["match_score"] = result["match_score"]
 
     return {
+        "mock_mode": settings.MOCK_JOBS_ENABLED,
+        "freshness": freshness,
         "total_fetched": len(jobs),
         "count": len(filtered_jobs),
         "experience_level": experience_level,

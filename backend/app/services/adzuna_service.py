@@ -18,9 +18,9 @@ async def fetch_jobs(
     params = {
         "app_id": settings.ADZUNA_APP_ID,
         "app_key": settings.ADZUNA_APP_KEY,
-        "what": title,
+        "title_only": title,
         "where": location,
-        "results_per_page": max(1, min(results_per_page, 20)),
+        "results_per_page": max(1, min(results_per_page, 50)),
         "sort_by": "date"
     }
 

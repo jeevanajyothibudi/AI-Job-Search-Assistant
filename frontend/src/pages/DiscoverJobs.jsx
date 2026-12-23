@@ -1,4 +1,3 @@
-
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../api";
 import "./DiscoverJobs.css";
@@ -17,6 +16,9 @@ export default function DiscoverJobs() {
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("all");
+  const [limit, setLimit] = useState("10");
+  const [freshness, setFreshness] = useState("all");
+  const [mockMode, setMockMode] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [totalFetched, setTotalFetched] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -91,7 +93,8 @@ useEffect(() => {
         title: title.trim(),
         location: location.trim(),
         experience_level: experience,
-        limit: "10",
+        freshness,
+        limit,
       });
 
       const data = await apiRequest(
@@ -99,6 +102,7 @@ useEffect(() => {
       );
 
       setJobs(data.jobs || []);
+      setMockMode(data.mock_mode === true);
       setTotalFetched(data.total_fetched || 0);
       setHasResume(data.has_resume === true);
       setHasResumeSkills(data.has_resume_skills === true);
@@ -110,6 +114,10 @@ useEffect(() => {
     }
   }
   async function handleMarkApplied(job) {
+  if (mockMode || job.source === "Mock") {
+    setError("Demo jobs cannot be marked as applied.");
+    return;
+  }
   if (applyingId !== null) return;
 
   if (!job.external_id) {
@@ -222,6 +230,27 @@ useEffect(() => {
           <option value="unknown">Not Specified</option>
         </select>
 
+        <select
+          aria-label="Number of job posts"
+          value={limit}
+          onChange={(e) => setLimit(e.target.value)}
+        >
+          <option value="10">10 posts</option>
+          <option value="20">20 posts</option>
+          <option value="50">50 posts</option>
+        </select>
+
+        <select
+          aria-label="Date Posted"
+          value={freshness}
+          onChange={(e) => setFreshness(e.target.value)}
+        >
+          <option value="all">Any time</option>
+          <option value="1h">Last 1 hour</option>
+          <option value="24h">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+        </select>
+
         <button type="submit" disabled={loading}>
           {loading ? "Searching..." : "Search Jobs"}
         </button>
@@ -253,7 +282,7 @@ useEffect(() => {
             Showing {jobs.length} of {totalFetched} fetched jobs
           </p>
 
-          <p>Job listings provided by Adzuna.</p>
+          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Job listings provided by Adzuna."}</p>
 
           <p>
             Skill scores are based on detected keywords,
@@ -412,7 +441,7 @@ useEffect(() => {
             </small>
 
             <div className="discover-actions">
-  {job.job_url &&
+  {!mockMode && job.source !== "Mock" && job.job_url &&
     /^https?:\/\//i.test(job.job_url) && (
       <a
         href={job.job_url}
@@ -428,6 +457,7 @@ useEffect(() => {
     type="button"
     className="mark-applied-button"
     disabled={
+      mockMode || job.source === "Mock" ||
       applyingId !== null ||
       !job.external_id ||
       Boolean(appliedJobs[String(job.external_id)])

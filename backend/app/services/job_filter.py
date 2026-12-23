@@ -1,5 +1,6 @@
 import re
 
+from datetime import datetime, timedelta, timezone
 
 def classify_experience(job):
     title = (job.get("job_title") or "").lower()
@@ -63,5 +64,48 @@ def filter_jobs(jobs, experience_level="all"):
             == experience_level
         ):
             filtered_jobs.append(classified_job)
+
+
+    return filtered_jobs
+
+def filter_by_freshness(jobs, freshness="all"):
+    if freshness == "all":
+        return jobs
+
+    time_limits = {
+        "1h": timedelta(hours=1),
+        "24h": timedelta(hours=24),
+        "7d": timedelta(days=7)
+    }
+
+    if freshness not in time_limits:
+        raise ValueError("Invalid freshness filter")
+
+    now = datetime.now(timezone.utc)
+    cutoff = now - time_limits[freshness]
+
+    filtered_jobs = []
+
+    for job in jobs:
+        posted_at = job.get("posted_at")
+
+        if not posted_at:
+            continue
+
+        try:
+            posted_time = datetime.fromisoformat(
+                posted_at.replace("Z", "+00:00")
+            )
+
+            if posted_time.tzinfo is None:
+                posted_time = posted_time.replace(
+                    tzinfo=timezone.utc
+                )
+
+            if cutoff <= posted_time <= now:
+                filtered_jobs.append(job)
+
+        except (ValueError, TypeError, AttributeError):
+            continue
 
     return filtered_jobs

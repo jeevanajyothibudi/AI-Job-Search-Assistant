@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     ADZUNA_APP_ID: str = ""
     ADZUNA_APP_KEY: str = ""
     ADZUNA_COUNTRY: str = "in"
+    MOCK_JOBS_ENABLED: bool = False
+    MOCK_JOBS_ENABLED: bool = False
     # CORS configuration
     CORS_ORIGINS: str = (
         "http://localhost:5173,http://127.0.0.1:5173"
