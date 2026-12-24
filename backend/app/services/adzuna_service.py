@@ -1,5 +1,7 @@
+
 import httpx
 from app.core.config import settings
+from app.services.job_cache import get_cached_jobs, cache_jobs
 
 
 async def fetch_jobs(
@@ -7,8 +9,27 @@ async def fetch_jobs(
     location: str = "",
     results_per_page: int = 10
 ):
+    results_per_page = max(1, min(results_per_page, 50))
+
+    # Generate a unique cache key
+    cache_key = (
+        settings.ADZUNA_COUNTRY,
+        title.strip().lower(),
+        location.strip().lower(),
+        results_per_page
+    )
+
+    # Check cached results
+    cached_jobs = get_cached_jobs(cache_key)
+
+    if cached_jobs is not None:
+        print("[CACHE HIT] Returning cached jobs")
+        return cached_jobs
+
     if not settings.ADZUNA_APP_ID or not settings.ADZUNA_APP_KEY:
         raise RuntimeError("Adzuna credentials are missing.")
+
+    print("[CACHE MISS] Fetching jobs from Adzuna")
 
     url = (
         "https://api.adzuna.com/v1/api/jobs/"
@@ -20,7 +41,7 @@ async def fetch_jobs(
         "app_key": settings.ADZUNA_APP_KEY,
         "title_only": title,
         "where": location,
-        "results_per_page": max(1, min(results_per_page, 50)),
+        "results_per_page": results_per_page,
         "sort_by": "date"
     }
 
@@ -55,5 +76,8 @@ async def fetch_jobs(
             "posted_at": job.get("created"),
             "source": "Adzuna"
         })
+
+    # Store successful results in cache
+    cache_jobs(cache_key, jobs)
 
     return jobs

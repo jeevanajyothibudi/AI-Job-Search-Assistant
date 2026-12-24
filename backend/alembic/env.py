@@ -9,6 +9,7 @@ from app.models.user import User
 from app.models.job import JobApplication
 from app.models.resume import Resume
 from app.models.reward import Reward
+from app.models.telegram_notification import TelegramNotification
 
 
 config = context.config
