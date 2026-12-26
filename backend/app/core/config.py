@@ -29,6 +29,7 @@ class Settings(BaseSettings):
 
     # Telegram configuration
     TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_WEBHOOK_SECRET: str = ""
 
     # CORS configuration
     CORS_ORIGINS: str = (

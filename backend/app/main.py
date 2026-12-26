@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,9 +12,10 @@ from app.api.auth import router as auth_router
 from app.api.job import router as job_router
 from app.api.resume import router as resume_router
 from app.api.reward import router as reward_router
-
 from app.api.discover import router as discover_router
 from app.api.telegram import router as telegram_router
+from app.api.telegram_webhook import router as telegram_webhook_router
+
 
 app = FastAPI(
     title="AI Job Search Assistant",
@@ -61,6 +63,7 @@ app.include_router(resume_router)
 app.include_router(reward_router)
 app.include_router(discover_router)
 app.include_router(telegram_router)
+app.include_router(telegram_webhook_router)
 
 
 @app.get("/")
