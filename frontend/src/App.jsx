@@ -13,6 +13,7 @@ import JobDetails from "./pages/JobDetails";
 import Resume from "./pages/Resume";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DiscoverJobs from "./pages/DiscoverJobs";
+import TelegramSettings from "./pages/TelegramSettings";
 
 import "./App.css";
 
@@ -79,6 +80,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/telegram"
+  element={
+    <ProtectedRoute>
+      <TelegramSettings />
+    </ProtectedRoute>
+  }
+/>
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

@@ -153,6 +153,9 @@ export default function Dashboard() {
           >
             🏴‍☠️ Grand Line
           </button>
+          <button onClick={() => navigate("/telegram")}>
+  🔔 Telegram Alerts
+</button>
         </div>
 
         <nav className="anime-nav">
