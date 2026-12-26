@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../api";
 import "./TelegramSettings.css";
 
+const BOT_USERNAME = "AIJobCareerQuest_bot";
+
 export default function TelegramSettings() {
   const [status, setStatus] = useState(null);
   const [title, setTitle] = useState("");
@@ -62,13 +64,17 @@ export default function TelegramSettings() {
       });
 
       setLinkCode(data.link_code);
-      setMessage("Link code generated. Valid for 10 minutes.");
+
+      setMessage(
+        "Open Telegram Bot and press Start. Link expires in 10 minutes."
+      );
     });
   }
 
   function refreshStatus() {
     runAction(async () => {
       const data = await apiRequest("/telegram/status");
+
       setStatus(data);
 
       if (data.connected) {
@@ -87,22 +93,29 @@ export default function TelegramSettings() {
       const data = await apiRequest("/telegram/preferences", {
         method: "POST",
         body: JSON.stringify({
-          job_title: title,
-          location,
+          job_title: title.trim(),
+          location: location.trim(),
         }),
       });
 
+      setTitle(data.job_title ?? title.trim());
+      setLocation(data.location ?? location.trim());
       setMessage(data.message);
     });
   }
 
   function testNotification() {
     runAction(async () => {
-      const data = await apiRequest("/telegram/test-notification", {
-        method: "POST",
-      });
+      const data = await apiRequest(
+        "/telegram/test-notification",
+        {
+          method: "POST",
+        }
+      );
 
-      setMessage(`${data.message}. Jobs: ${data.jobs_count}`);
+      setMessage(
+        `${data.message}. Jobs: ${data.jobs_count}`
+      );
     });
   }
 
@@ -116,7 +129,11 @@ export default function TelegramSettings() {
         method: "POST",
       });
 
-      setStatus({ connected: false, enabled: false });
+      setStatus({
+        connected: false,
+        enabled: false,
+      });
+
       setLinkCode("");
       setMessage(data.message);
     });
@@ -124,13 +141,22 @@ export default function TelegramSettings() {
 
   async function copyCommand() {
     try {
-      await navigator.clipboard.writeText(`/start ${linkCode}`);
+      await navigator.clipboard.writeText(
+        `/start ${linkCode}`
+      );
+
       setError("");
       setMessage("Command copied successfully!");
     } catch {
-      setError("Copy failed. Please copy the command manually.");
+      setError(
+        "Copy failed. Please copy the command manually."
+      );
     }
   }
+
+  const telegramLink = linkCode
+    ? `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(linkCode)}`
+    : `https://t.me/${BOT_USERNAME}`;
 
   return (
     <main className={`telegram-settings ${theme}`}>
@@ -140,8 +166,11 @@ export default function TelegramSettings() {
           ← Back to Headquarters
         </Link>
 
+        {/* Hero Section */}
+
         <header className="tg-hero">
           <div className="tg-hero-content">
+
             <span className="tg-label">
               {isArise
                 ? "[ SYSTEM COMMUNICATION ]"
@@ -158,15 +187,19 @@ export default function TelegramSettings() {
 
             <span
               className={`tg-status ${
-                status?.connected ? "connected" : "disconnected"
+                status?.connected
+                  ? "connected"
+                  : "disconnected"
               }`}
             >
-              ● {status === null
+              ●{" "}
+              {status === null
                 ? "Status unknown"
                 : status.connected
                 ? "Connected"
                 : "Not connected"}
             </span>
+
           </div>
 
           <img
@@ -176,9 +209,16 @@ export default function TelegramSettings() {
                 ? "/anime/jinwoo.jpeg"
                 : "/anime/luffy.png"
             }
-            alt={isArise ? "Sung Jinwoo" : "Monkey D. Luffy"}
+            alt={
+              isArise
+                ? "Sung Jinwoo"
+                : "Monkey D. Luffy"
+            }
           />
+
         </header>
+
+        {/* Messages */}
 
         {message && (
           <div className="tg-message" role="status">
@@ -200,18 +240,22 @@ export default function TelegramSettings() {
 
         <div className="tg-grid">
 
+          {/* Account Connection */}
+
           <section className="tg-card">
+
             <span className="tg-icon">📡</span>
 
             <h2>Account Connection</h2>
 
             <p>
-              Securely connect your Telegram account to your
-              AI Job Assistant profile.
+              Securely connect your Telegram account to
+              your AI Job Assistant profile.
             </p>
 
             <div className="tg-info">
               <span>Connection status</span>
+
               <strong>
                 {status === null
                   ? "Unknown"
@@ -223,6 +267,7 @@ export default function TelegramSettings() {
 
             <div className="tg-info">
               <span>Alerts enabled</span>
+
               <strong>
                 {status === null
                   ? "Unknown"
@@ -238,34 +283,65 @@ export default function TelegramSettings() {
                 disabled={busy}
                 onClick={connectTelegram}
               >
-                Connect Telegram
+                {linkCode
+                  ? "Generate New Link"
+                  : "Connect Telegram"}
               </button>
             )}
 
-            {linkCode && (
+            {/* Telegram Deep Linking */}
+
+            {linkCode && !status?.connected && (
               <div className="tg-link-box">
+
+                <h3>Connect Your Telegram</h3>
+
                 <p>
-                  Copy this private command and send it to
-                  your Telegram bot within 10 minutes.
+                  Open our Telegram bot and press Start
+                  to securely connect your account.
                 </p>
 
-                <input
-                  aria-label="Telegram linking command"
-                  value={`/start ${linkCode}`}
-                  readOnly
-                />
-
-                <button
-                  className="tg-secondary"
-                  disabled={busy}
-                  onClick={copyCommand}
+                <a
+                  className="tg-telegram-link"
+                  href={telegramLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  Copy Command
-                </button>
+                  ✈ Open Telegram Bot
+                </a>
 
                 <small>
-                  Never share this command with anyone.
+                  This private link expires in 10 minutes.
+                  Do not share it with anyone.
                 </small>
+
+                <details className="tg-manual-link">
+
+                  <summary>
+                    Having trouble? Connect manually
+                  </summary>
+
+                  <p>
+                    Copy this command and send it to
+                    @{BOT_USERNAME}.
+                  </p>
+
+                  <input
+                    aria-label="Telegram linking command"
+                    value={`/start ${linkCode}`}
+                    readOnly
+                  />
+
+                  <button
+                    className="tg-secondary"
+                    disabled={busy}
+                    onClick={copyCommand}
+                  >
+                    Copy Command
+                  </button>
+
+                </details>
+
               </div>
             )}
 
@@ -278,17 +354,32 @@ export default function TelegramSettings() {
             </button>
 
             {status?.connected && (
-              <button
-                className="tg-danger"
-                disabled={busy}
-                onClick={disconnectTelegram}
-              >
-                Disconnect Telegram
-              </button>
+              <>
+                <a
+                  className="tg-telegram-link"
+                  href={`https://t.me/${BOT_USERNAME}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ✈ Open Telegram Bot
+                </a>
+
+                <button
+                  className="tg-danger"
+                  disabled={busy}
+                  onClick={disconnectTelegram}
+                >
+                  Disconnect Telegram
+                </button>
+              </>
             )}
+
           </section>
 
+          {/* Job Preferences */}
+
           <section className="tg-card">
+
             <span className="tg-icon">🎯</span>
 
             <h2>Job Preferences</h2>
@@ -298,6 +389,7 @@ export default function TelegramSettings() {
             </p>
 
             <form onSubmit={savePreferences}>
+
               <label htmlFor="tg-title">
                 Preferred Job Title
               </label>
@@ -331,10 +423,15 @@ export default function TelegramSettings() {
               >
                 Save Preferences
               </button>
+
             </form>
+
           </section>
 
+          {/* Test Notification */}
+
           <section className="tg-card">
+
             <span className="tg-icon">🔔</span>
 
             <h2>Test Notification</h2>
@@ -359,14 +456,20 @@ export default function TelegramSettings() {
             >
               Send Test Notification
             </button>
+
           </section>
 
+          {/* Automatic Alerts */}
+
           <section className="tg-card">
+
             <span className="tg-icon">⏰</span>
 
             <h2>Automatic Alerts</h2>
 
-            <p>Planned daily notification schedule (IST).</p>
+            <p>
+              Planned daily notification schedule (IST).
+            </p>
 
             <div className="tg-schedule">
               <span>10:00 AM</span>
@@ -379,6 +482,7 @@ export default function TelegramSettings() {
               Coming soon — Automatic scheduling is not
               active yet.
             </div>
+
           </section>
 
         </div>

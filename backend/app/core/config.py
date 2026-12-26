@@ -4,9 +4,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Database configuration
-    DB_USER: str
-    DB_PASSWORD: str
+    # Cloud database configuration
+    DATABASE_URL: str = ""
+
+    # Local database configuration
+    DB_USER: str = ""
+    DB_PASSWORD: str = ""
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
     DB_NAME: str = "job_assistant"

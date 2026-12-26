@@ -1,9 +1,9 @@
 
 .telegram-settings {
-  --tg-accent: #a78bfa;
+  --tg-accent: #b9a0ff;
   --tg-primary: #7c3aed;
-  --tg-panel: rgba(15, 15, 32, 0.94);
-  --tg-border: rgba(167, 139, 250, 0.3);
+  --tg-panel: #151528;
+  --tg-border: #49366b;
   --tg-muted: #b8b8d0;
 
   min-height: 100vh;
@@ -11,10 +11,7 @@
   box-sizing: border-box;
   padding: 32px 24px;
   color: #f8fafc;
-  background:
-    linear-gradient(rgba(7, 8, 22, 0.86),
-                    rgba(7, 8, 22, 0.96)),
-    url("/anime/Arise-background.jpg") center / cover fixed;
+  background: #090b18;
 }
 
 .telegram-settings.grandline {
@@ -25,9 +22,12 @@
   --tg-muted: #cbd5e1;
 
   background:
-    linear-gradient(rgba(8, 24, 42, 0.78),
-                    rgba(8, 24, 42, 0.95)),
-    url("/anime/grandline-background.jpg") center / cover fixed;
+    linear-gradient(
+      rgba(8, 24, 42, 0.78),
+      rgba(8, 24, 42, 0.95)
+    ),
+    url("/anime/grandline-background.jpg")
+      center / cover fixed;
 }
 
 .telegram-settings * {
@@ -45,6 +45,10 @@
   text-decoration: none;
   margin-bottom: 24px;
   font-weight: 600;
+}
+
+.tg-back:hover {
+  text-decoration: underline;
 }
 
 .tg-hero {
@@ -75,7 +79,7 @@
 
 .tg-hero h1 {
   font-size: clamp(28px, 5vw, 44px);
-  color: #fff;
+  color: #ffffff;
   margin: 14px 0;
 }
 
@@ -119,6 +123,7 @@
 }
 
 .tg-card {
+  min-width: 0;
   padding: 26px;
   border: 1px solid var(--tg-border);
   border-radius: 18px;
@@ -135,12 +140,19 @@
   font-size: 24px;
   border-radius: 12px;
   border: 1px solid var(--tg-border);
+  color: var(--tg-accent);
 }
 
 .tg-card h2 {
   font-size: 22px;
-  color: #fff;
+  color: #ffffff;
   margin: 16px 0 8px;
+}
+
+.tg-card h3 {
+  color: var(--tg-accent);
+  font-size: 17px;
+  margin: 0 0 12px;
 }
 
 .tg-info {
@@ -168,7 +180,7 @@
 .telegram-settings input {
   width: 100%;
   padding: 13px 14px;
-  color: #fff;
+  color: #ffffff;
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid var(--tg-border);
   border-radius: 9px;
@@ -192,7 +204,9 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.2s, transform 0.2s;
+  transition:
+    filter 0.2s,
+    transform 0.2s;
 }
 
 .telegram-settings button:hover:not(:disabled) {
@@ -200,7 +214,9 @@
   transform: translateY(-2px);
 }
 
-.telegram-settings button:focus-visible {
+.telegram-settings button:focus-visible,
+.telegram-settings a:focus-visible,
+.tg-manual-link summary:focus-visible {
   outline: 2px solid var(--tg-accent);
   outline-offset: 3px;
 }
@@ -210,22 +226,48 @@
   cursor: not-allowed;
 }
 
-.tg-primary {
+.telegram-settings .tg-primary {
   background: var(--tg-primary);
   border: 1px solid var(--tg-border);
-  color: white;
+  color: #ffffff;
 }
 
-.tg-secondary {
+.telegram-settings .tg-secondary {
   background: transparent;
   border: 1px solid var(--tg-border);
   color: var(--tg-accent);
 }
 
-.tg-danger {
+.telegram-settings .tg-danger {
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fca5a5;
+}
+
+/* Telegram Deep Link Button */
+
+.telegram-settings .tg-telegram-link {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: #229ed9;
+  border: 1px solid #38bdf8;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.telegram-settings .tg-telegram-link:hover {
+  background: #168ac0;
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 
 .tg-link-box {
@@ -233,12 +275,38 @@
   margin-top: 16px;
   border: 1px dashed var(--tg-border);
   border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
 }
 
 .tg-link-box small {
   display: block;
   margin-top: 12px;
   color: #fbbf24;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tg-manual-link {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tg-border);
+}
+
+.tg-manual-link summary {
+  color: var(--tg-accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tg-manual-link p {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.tg-manual-link input {
+  font-family: monospace;
+  font-size: 12px;
 }
 
 .tg-message,
@@ -300,6 +368,27 @@
   font-size: 14px;
 }
 
+/* Arise Theme */
+
+.telegram-settings.arise .tg-hero,
+.telegram-settings.arise .tg-card {
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.08);
+}
+
+.telegram-settings.arise input {
+  background: #090b18;
+}
+
+.telegram-settings.arise .tg-schedule span {
+  background: #211b36;
+}
+
+.telegram-settings.arise .tg-icon {
+  border-color: transparent;
+}
+
+/* Responsive Design */
+
 @media (max-width: 700px) {
   .telegram-settings {
     padding: 20px 14px;
@@ -328,4 +417,3 @@
     display: none;
   }
 }
-
