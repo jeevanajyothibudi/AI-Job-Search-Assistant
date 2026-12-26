@@ -315,3 +315,27 @@
 .auth-card button {
   margin-top: 10px;
 }
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.auth-card .password-field .eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  margin: 0;
+  padding: 6px 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+}
+
+.auth-card .password-field .eye-btn:hover {
+  background: transparent;
+}
