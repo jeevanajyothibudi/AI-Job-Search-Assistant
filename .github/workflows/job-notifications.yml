@@ -1,0 +1,55 @@
+
+name: CareerQuest Job Notifications
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: careerquest-job-notifications
+  cancel-in-progress: false
+
+jobs:
+  send-notifications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADZUNA_COUNTRY: in
+      MOCK_JOBS_ENABLED: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate temporary secret key
+        run: |
+          KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+          echo "::add-mask::$KEY"
+          echo "SECRET_KEY=$KEY" >> "$GITHUB_ENV"
+
+      - name: Run notification tests
+        run: python -m unittest test_job_notification -v
+
+      - name: Run notification worker
+        run: python -m app.services.notification_worker
