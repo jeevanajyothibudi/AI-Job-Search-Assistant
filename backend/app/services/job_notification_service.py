@@ -40,7 +40,7 @@ async def notify_user(db: Session, user: User):
     )
 
     # Keep jobs posted within the last hour
-    jobs = filter_by_freshness(jobs, "1h")
+    jobs = filter_by_freshness(jobs, "24h")
 
     # Remove previously notified jobs
     new_jobs = get_new_jobs(db, user.id, jobs)
@@ -60,7 +60,7 @@ async def notify_user(db: Session, user: User):
         f"🔍 Role: {user.preferred_job_title}",
         f"📍 Location: {user.preferred_job_location or 'Any'}",
         f"🔔 New jobs found: {len(new_jobs)}",
-        "⏰ Posted within the last hour",
+        "⏰ Posted within the last 24 hours",
         ""
     ]
 
