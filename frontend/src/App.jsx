@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -7,6 +8,9 @@ import {
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
 import Dashboard from "./pages/Dashboard";
 import JobForm from "./pages/JobForm";
 import JobDetails from "./pages/JobDetails";
@@ -21,11 +25,28 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
+
+        {/* Public Routes */}
 
         <Route path="/login" element={<Login />} />
 
         <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
+        {/* Protected Routes */}
 
         <Route
           path="/dashboard"
@@ -80,16 +101,20 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-  path="/telegram"
-  element={
-    <ProtectedRoute>
-      <TelegramSettings />
-    </ProtectedRoute>
-  }
-/>
 
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/telegram"
+          element={
+            <ProtectedRoute>
+              <TelegramSettings />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/login" replace />}
+        />
       </Routes>
     </BrowserRouter>
   );

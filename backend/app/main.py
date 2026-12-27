@@ -39,7 +39,7 @@ async def rate_limit_handler(
         status_code=429,
         content={
             "detail": (
-                "Too many login attempts. "
+                "Too many requests. "
                 "Please try again later."
             )
         }

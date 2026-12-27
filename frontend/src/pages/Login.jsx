@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api";
@@ -51,26 +52,32 @@ export default function Login() {
         {error && <p className="error">{error}</p>}
 
         <form onSubmit={handleSubmit}>
-          <label>Email</label>
+          <label htmlFor="email">Email</label>
           <input
+            id="email"
             type="email"
             name="email"
             placeholder="Enter your email"
             value={form.email}
             onChange={handleChange}
+            autoComplete="email"
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="password">Password</label>
+
           <div className="password-field">
             <input
+              id="password"
               type={showPassword ? "text" : "password"}
               name="password"
               placeholder="Enter your password"
               value={form.password}
               onChange={handleChange}
+              autoComplete="current-password"
               required
             />
+
             <button
               type="button"
               className="eye-btn"
@@ -82,6 +89,13 @@ export default function Login() {
               {showPassword ? "🙈" : "👁️"}
             </button>
           </div>
+
+          <Link
+            to="/forgot-password"
+            className="forgot-password-link"
+          >
+            Forgot Password?
+          </Link>
 
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}

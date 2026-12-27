@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     TELEGRAM_WEBHOOK_SECRET: str = ""
 
+    # Brevo email configuration
+    BREVO_API_KEY: str = ""
+    BREVO_SENDER_EMAIL: str = ""
+    BREVO_SENDER_NAME: str = "CareerQuest"
+
+    # Frontend configuration
+    FRONTEND_URL: str = "http://localhost:5173"
+
     # CORS configuration
     CORS_ORIGINS: str = (
         "http://localhost:5173,http://127.0.0.1:5173"

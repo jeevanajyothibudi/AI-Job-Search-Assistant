@@ -1,6 +1,9 @@
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials
+)
 from sqlalchemy.orm import Session
 from jose import jwt, JWTError
 
@@ -8,11 +11,13 @@ from app.core.database import SessionLocal
 from app.core.config import settings
 from app.models.user import User
 
+
 security = HTTPBearer()
 
 
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
     finally:
@@ -42,9 +47,15 @@ def get_current_user(
 
         user_id = int(user_id)
 
-    except (JWTError, ValueError, TypeError) as error:
-        
+        token_version = payload.get("token_version", 0)
 
+        if type(token_version) is not int:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid authentication token"
+            )
+
+    except (JWTError, ValueError, TypeError):
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired token"
@@ -58,6 +69,13 @@ def get_current_user(
         raise HTTPException(
             status_code=401,
             detail="User not found"
+        )
+
+    # Reject tokens issued before a password reset
+    if token_version != user.token_version:
+        raise HTTPException(
+            status_code=401,
+            detail="Session expired. Please log in again."
         )
 
     return user

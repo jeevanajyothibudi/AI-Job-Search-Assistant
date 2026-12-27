@@ -339,3 +339,63 @@
 .auth-card .password-field .eye-btn:hover {
   background: transparent;
 }
+
+
+/* Forgot Password and Reset Password */
+
+.forgot-password-link {
+  align-self: flex-end;
+  color: #4f46e5;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+.reset-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.reset-success h3 {
+  color: #166534;
+  margin-bottom: 12px;
+}
+
+.auth-card .reset-success p {
+  color: #166534;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.password-hint {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.auth-card .auth-back-link {
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+
+.reset-login-link {
+  display: block;
+  background: #6366f1;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+.reset-login-link:hover {
+  background: #4f46e5;
+}
