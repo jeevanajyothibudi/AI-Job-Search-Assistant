@@ -2,11 +2,11 @@
 import asyncio
 import logging
 
-from app.core.database import SessionLocal
+from sqlalchemy import text
+
+from app.core.database import SessionLocal, engine
 from app.models.user import User
 from app.services.job_notification_service import notify_user
-from sqlalchemy import text
-from app.core.database import engine
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +81,7 @@ async def _run_notification_cycle():
 
     return summary
 
+
 async def run_notification_cycle():
 
     lock_id = 728451
@@ -117,6 +118,20 @@ async def run_notification_cycle():
 
 if __name__ == "__main__":
 
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+    )
 
-    asyncio.run(run_notification_cycle())
+    # Suppress HTTP request logs containing sensitive URLs
+    logging.getLogger("httpx").setLevel(logging.CRITICAL)
+    logging.getLogger("httpcore").setLevel(logging.CRITICAL)
+
+    result = asyncio.run(run_notification_cycle())
+
+    # Mark GitHub Actions as failed if notifications fail
+    if result.get("failed", 0) > 0:
+        logger.error(
+            "Notification cycle finished with failures."
+        )
+        raise SystemExit(1)

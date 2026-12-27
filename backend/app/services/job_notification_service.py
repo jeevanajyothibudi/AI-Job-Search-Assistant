@@ -32,6 +32,8 @@ async def notify_user(db: Session, user: User):
             "jobs_count": 0
         }
 
+    logger.info("Checking notifications for user %s", user.id)
+
     # Fetch real jobs
     jobs = await fetch_jobs(
         title=user.preferred_job_title,
@@ -39,13 +41,21 @@ async def notify_user(db: Session, user: User):
         results_per_page=50
     )
 
-    # Keep jobs posted within the last hour
+    logger.info("Total jobs fetched: %s", len(jobs))
+
+    # Temporary 24-hour filter for testing
     jobs = filter_by_freshness(jobs, "24h")
+
+    logger.info("Jobs after freshness filter: %s", len(jobs))
 
     # Remove previously notified jobs
     new_jobs = get_new_jobs(db, user.id, jobs)
 
+    logger.info("Jobs after duplicate filter: %s", len(new_jobs))
+
     if not new_jobs:
+        logger.info("No new jobs for user %s", user.id)
+
         return {
             "status": "no_new_jobs",
             "jobs_count": 0
@@ -78,6 +88,8 @@ async def notify_user(db: Session, user: User):
     ])
 
     # Send Telegram notification
+    logger.info("Sending Telegram notification to user %s", user.id)
+
     sent = await send_telegram_message(
         user.telegram_chat_id,
         "\n".join(lines)
@@ -96,6 +108,12 @@ async def notify_user(db: Session, user: User):
 
     # Save history only after successful delivery
     save_sent_jobs(db, user.id, new_jobs)
+
+    logger.info(
+        "Successfully notified user %s about %s jobs",
+        user.id,
+        len(new_jobs)
+    )
 
     return {
         "status": "sent",
