@@ -29,7 +29,7 @@ class TestJobNotification(unittest.IsolatedAsyncioTestCase):
         self.jobs = [
             {
                 "external_id": "101",
-                "source": "Adzuna",
+                "source": "Greenhouse",
                 "job_title": "Python Developer",
                 "company_name": "Test Company",
                 "location": "Hyderabad",

@@ -3,6 +3,10 @@ name: CareerQuest Job Notifications
 
 on:
   workflow_dispatch:
+  schedule:
+    # 10:00, 14:30, 18:00 and 22:30 IST
+    - cron: "30 4,12 * * *"
+    - cron: "0 9,17 * * *"
 
 permissions:
   contents: read
@@ -22,10 +26,7 @@ jobs:
 
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
-      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      ADZUNA_COUNTRY: in
       MOCK_JOBS_ENABLED: "false"
 
     steps:
@@ -49,7 +50,7 @@ jobs:
           echo "SECRET_KEY=$KEY" >> "$GITHUB_ENV"
 
       - name: Run notification tests
-        run: python -m unittest test_job_notification -v
+        run: python -m unittest test_job_notification test_greenhouse -v
 
       - name: Run notification worker
         run: python -m app.services.notification_worker

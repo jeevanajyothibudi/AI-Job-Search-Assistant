@@ -183,6 +183,7 @@ export default function Dashboard() {
               : "☠ Pirate Status"}
           </button>
 
+          <button onClick={() => navigate("/profile")}>Application profile</button>
           <button onClick={() => navigate("/resume")}>
             👤 Character Profile
           </button>

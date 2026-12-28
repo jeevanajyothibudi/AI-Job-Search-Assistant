@@ -437,11 +437,10 @@ export default function TelegramSettings() {
             <h2>Test Notification</h2>
 
             <p>
-              Send a sample job digest to your Telegram bot.
+              Send new Greenhouse jobs from the last hour to your Telegram account.
             </p>
 
             <div className="tg-warning">
-              TEST MODE — Demo jobs only.
               Previously notified jobs will not be sent again.
             </div>
 
@@ -468,7 +467,7 @@ export default function TelegramSettings() {
             <h2>Automatic Alerts</h2>
 
             <p>
-              Planned daily notification schedule (IST).
+              Daily notification schedule (IST).
             </p>
 
             <div className="tg-schedule">
@@ -479,8 +478,8 @@ export default function TelegramSettings() {
             </div>
 
             <div className="tg-warning">
-              Coming soon — Automatic scheduling is not
-              active yet.
+              Only new jobs from the previous hour qualify. Delivery may be
+              delayed.
             </div>
 
           </section>

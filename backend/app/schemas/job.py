@@ -11,7 +11,7 @@ class JobCreate(BaseModel):
     job_url: Optional[str] = None
     job_description: Optional[str] = None
 
-    source: Optional[Literal["Adzuna"]] = None
+    source: Optional[Literal["Greenhouse", "Adzuna"]] = None
     external_id: Optional[str] = Field(
         default=None, min_length=1, max_length=150
     )

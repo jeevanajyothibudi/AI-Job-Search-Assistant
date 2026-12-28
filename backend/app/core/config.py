@@ -19,10 +19,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
-    # Adzuna configuration
-    ADZUNA_APP_ID: str = ""
-    ADZUNA_APP_KEY: str = ""
-    ADZUNA_COUNTRY: str = "in"
+    GREENHOUSE_BOARDS: str = "twilio,cloudflare,rubrik,stripe"
 
     # Mock job configuration
     MOCK_JOBS_ENABLED: bool = False
@@ -64,6 +61,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
+        extra="ignore",
         env_file_encoding="utf-8",
         hide_input_in_errors=True
     )

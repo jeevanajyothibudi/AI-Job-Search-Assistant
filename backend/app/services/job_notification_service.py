@@ -4,7 +4,9 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.services.adzuna_service import fetch_jobs
+from app.models.resume import Resume
+from app.core.matcher import calculate_match
+from app.services.greenhouse import fetch_jobs
 from app.services.job_filter import filter_by_freshness
 from app.services.telegram_service import send_telegram_message
 from app.services.notification_history import (
@@ -37,14 +39,12 @@ async def notify_user(db: Session, user: User):
     # Fetch real jobs
     jobs = await fetch_jobs(
         title=user.preferred_job_title,
-        location=user.preferred_job_location or "",
-        results_per_page=50
+        location=user.preferred_job_location or ""
     )
 
     logger.info("Total jobs fetched: %s", len(jobs))
 
-    # Temporary 24-hour filter for testing
-    jobs = filter_by_freshness(jobs, "24h")
+    jobs = filter_by_freshness(jobs, "1h")
 
     logger.info("Jobs after freshness filter: %s", len(jobs))
 
@@ -61,6 +61,14 @@ async def notify_user(db: Session, user: User):
             "jobs_count": 0
         }
 
+    resume = db.query(Resume).filter(Resume.user_id == user.id).first()
+    skills = [s.strip() for s in resume.skills.split(",") if s.strip()] if resume else []
+    for job in new_jobs:
+        result = calculate_match(job.get("job_description", ""), skills)
+        job["match_score"] = result["match_score"] if skills and result["job_skills"] else None
+    new_jobs.sort(key=lambda job: job["match_score"] or 0, reverse=True)
+    matched = sum((job["match_score"] or 0) >= 60 for job in new_jobs)
+
     # Build Telegram message
     lines = [
         "🚀 CareerQuest Job Alert",
@@ -70,15 +78,18 @@ async def notify_user(db: Session, user: User):
         f"🔍 Role: {user.preferred_job_title}",
         f"📍 Location: {user.preferred_job_location or 'Any'}",
         f"🔔 New jobs found: {len(new_jobs)}",
-        "⏰ Posted within the last 24 hours",
+        f"🎯 Resume matches (60%+): {matched}" if skills else "Resume matches unavailable. Upload a resume with skills.",
+        "⏰ Posted within the last hour",
         ""
     ]
 
     # Preview the first five jobs
     for index, job in enumerate(new_jobs[:5], start=1):
         lines.extend([
-            f"{index}. {job.get('job_title') or 'Unknown role'}",
-            f"🏢 {job.get('company_name') or 'Unknown company'}",
+            f"{index}. {job.get('job_title') or 'Unknown role'}"[:140],
+            f"🏢 {job.get('company_name') or 'Unknown company'}"[:100],
+            f"Match: {job['match_score']}%" if job["match_score"] is not None else "Match unavailable",
+            job.get("job_url", "") if len(job.get("job_url", "")) < 300 else "",
             ""
         ])
 
@@ -117,5 +128,6 @@ async def notify_user(db: Session, user: User):
 
     return {
         "status": "sent",
+        "matched_count": matched,
         "jobs_count": len(new_jobs)
     }

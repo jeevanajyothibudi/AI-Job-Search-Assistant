@@ -7,7 +7,7 @@ A full-stack job search and application tracking platform that discovers job opp
 ## ✨ Features
 
 - **Authentication:** Registration and login with bcrypt-hashed passwords, JWT access tokens and login rate limiting.
-- **Live Job Discovery:** Discover external job opportunities using the Adzuna API.
+- **Live Job Discovery:** Discover external job opportunities using the Greenhouse Job Board API.
 - **Job Filtering:** Search opportunities and filter by experience.
 - **Application Tracking:** Create, view, update and delete job applications.
 - **Resume Parsing:** Upload PDF resumes and extract technical skills using PyMuPDF.
@@ -40,7 +40,7 @@ A full-stack job search and application tracking platform that discovers job opp
 | Authentication | JWT, bcrypt, passlib |
 | Rate Limiting | slowapi |
 | Resume Parsing | PyMuPDF |
-| Job Discovery | Adzuna API |
+| Job Discovery | Greenhouse Job Board API |
 | Skill Matching | Python, Regular Expressions, Skill Aliases |
 | Version Control | Git, GitHub |
 
@@ -133,7 +133,6 @@ AI-Job-Search-Assistant/
 - Python 3.11+
 - Node.js compatible with the installed Vite version
 - PostgreSQL
-- Adzuna API credentials
 
 ### 1. Clone the Repository
 
@@ -170,8 +169,6 @@ SECRET_KEY=your_generated_secret_key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
-ADZUNA_APP_ID=your_adzuna_app_id
-ADZUNA_APP_KEY=your_adzuna_app_key
 ```
 
 Generate a secure secret key:
@@ -180,7 +177,6 @@ Generate a secure secret key:
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Obtain Adzuna credentials from https://developer.adzuna.com/.
 
 Never commit actual API keys, database passwords or `.env` files.
 
@@ -266,3 +262,32 @@ GitHub: [@jeevanajyothibudi](https://github.com/jeevanajyothibudi)
 ---
 
 Built with Python, React and a love for anime. ⚔️🏴‍☠️
+### Greenhouse discovery and alerts
+
+The default public boards are Twilio, Cloudflare, Rubrik and Stripe. Set
+`GREENHOUSE_BOARDS` to a comma-separated list of board tokens to override them.
+Search matches title words and a location substring. Publication filters use
+`first_published`, never an edit date. Choose All to include undated jobs.
+The worker checks only the previous hour at 10:00, 14:30, 18:00 and 22:30 IST.
+Jobs outside those windows remain searchable. No new listings means no alert.
+A match requires at least 60% coverage of recognized job skills.
+
+### Application profile and Chrome extension
+
+For the existing cloud schema at revision `75502c9994f1`, run
+`python setup_application_profile.py` from backend with the existing cloud
+database configuration before deploying. It creates only the profile table
+and preserves migration history. Do not stamp the database back to an older
+revision. For new databases use the included Alembic migration.
+
+1. In Chrome open `chrome://extensions`, enable Developer mode, choose
+   Load unpacked and select the repository's `extension` folder.
+2. Reload CareerQuest. Sign in, open Application profile, check your name
+   and details, and upload a PDF once. Older uploads kept only parsed text.
+3. Click Apply on a hosted Greenhouse result. For a direct Telegram link,
+   keep the signed-in CareerQuest tab open and click the extension on the
+   application page. Supported hosts are job-boards.greenhouse.io and
+   boards.greenhouse.io. Employer-hosted pages open normally.
+4. Check the PDF attachment, phone country, education dropdowns and remaining
+   questions. Greenhouse can receive file uploads as soon as a file is attached.
+   Existing answers, consent and screening choices are left alone. Only you submit.

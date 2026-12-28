@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "CareerQuest Greenhouse Autofill",
+  "version": "1.0.0",
+  "description": "Fill an application from your CareerQuest profile. Review and submit yourself.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://ai-job-search-assistant-topaz.vercel.app/*", "https://job-boards.greenhouse.io/*", "https://boards.greenhouse.io/*", "https://ai-job-assistant-backend-9opp.onrender.com/*"],
+  "action": {"default_title": "Fill this Greenhouse application"},
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [
+    {
+      "matches": ["https://ai-job-search-assistant-topaz.vercel.app/*"],
+      "js": ["dashboard.js"]
+    },
+    {
+      "matches": ["https://job-boards.greenhouse.io/*/jobs/*", "https://boards.greenhouse.io/*/jobs/*"],
+      "js": ["fill.js"]
+    }
+  ]
+}

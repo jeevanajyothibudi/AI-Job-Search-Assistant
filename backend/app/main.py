@@ -11,6 +11,7 @@ from app.core.rate_limiter import limiter
 from app.api.auth import router as auth_router
 from app.api.job import router as job_router
 from app.api.resume import router as resume_router
+from app.api.profile import router as profile_router
 from app.api.reward import router as reward_router
 from app.api.discover import router as discover_router
 from app.api.telegram import router as telegram_router
@@ -60,6 +61,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(job_router)
 app.include_router(resume_router)
+app.include_router(profile_router)
 app.include_router(reward_router)
 app.include_router(discover_router)
 app.include_router(telegram_router)

@@ -15,6 +15,7 @@ import Dashboard from "./pages/Dashboard";
 import JobForm from "./pages/JobForm";
 import JobDetails from "./pages/JobDetails";
 import Resume from "./pages/Resume";
+import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DiscoverJobs from "./pages/DiscoverJobs";
 import TelegramSettings from "./pages/TelegramSettings";
@@ -47,6 +48,7 @@ export default function App() {
         />
 
         {/* Protected Routes */}
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
         <Route
           path="/dashboard"

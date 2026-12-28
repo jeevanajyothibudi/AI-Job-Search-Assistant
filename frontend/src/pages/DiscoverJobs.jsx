@@ -17,7 +17,7 @@ export default function DiscoverJobs() {
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("all");
   const [limit, setLimit] = useState("10");
-  const [freshness, setFreshness] = useState("all");
+  const [freshness, setFreshness] = useState("1h");
   const [mockMode, setMockMode] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [totalFetched, setTotalFetched] = useState(0);
@@ -42,7 +42,7 @@ useEffect(() => {
 
       savedJobs.forEach((job) => {
         if (
-          job.source === "Adzuna" &&
+          job.source === "Greenhouse" &&
           job.external_id &&
           job.status !== "Saved"
         ) {
@@ -149,7 +149,7 @@ useEffect(() => {
         location: job.location?.slice(0, 150) || null,
         job_description: job.job_description || null,
         job_url: job.job_url || null,
-        source: "Adzuna",
+        source: "Greenhouse",
         external_id: externalId,
         status: "Applied",
       }),
@@ -282,7 +282,7 @@ useEffect(() => {
             Showing {jobs.length} of {totalFetched} fetched jobs
           </p>
 
-          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Job listings provided by Adzuna."}</p>
+          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Greenhouse jobs · Apply opens the employer’s page. With the extension, supported forms autofill. Review and submit yourself."}</p>
 
           <p>
             Skill scores are based on detected keywords,
@@ -340,6 +340,7 @@ useEffect(() => {
               📍 {job.location || "Location not specified"}
             </p>
 
+            {job.posted_at && <small>Posted {new Date(job.posted_at).toLocaleString()}</small>}
             <p className="job-description">
               {job.job_description ||
                 "Description not available."}
@@ -437,7 +438,7 @@ useEffect(() => {
             </div>
 
             <small>
-              Source: {job.source || "Adzuna"}
+              Source: {job.source || "Greenhouse"}
             </small>
 
             <div className="discover-actions">
@@ -445,11 +446,12 @@ useEffect(() => {
     /^https?:\/\//i.test(job.job_url) && (
       <a
         href={job.job_url}
+        data-careerquest-apply="true"
         target="_blank"
         rel="noopener noreferrer"
         className="open-job-button"
       >
-        Open Job Posting ↗
+        Apply ↗
       </a>
     )}
 

@@ -16,7 +16,7 @@ mock_jobs = [
         "company_name": "Test Company",
         "location": "Hyderabad",
         "job_description": "Python, FastAPI, SQL and Docker",
-        "source": "Adzuna"
+        "source": "Greenhouse"
     },
     {
         "external_id": "test-2",
@@ -24,7 +24,7 @@ mock_jobs = [
         "company_name": "Test Company",
         "location": "Hyderabad",
         "job_description": "Java and Spring Boot",
-        "source": "Adzuna"
+        "source": "Greenhouse"
     }
 ]
 

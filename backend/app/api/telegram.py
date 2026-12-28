@@ -9,14 +9,7 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
-from app.models.resume import Resume
-from app.core.matcher import calculate_match
-from app.services.mock_job_service import fetch_mock_jobs
-from app.services.telegram_service import send_telegram_message
-from app.services.notification_history import (
-    get_new_jobs,
-    save_sent_jobs
-)
+from app.services.job_notification_service import notify_user
 
 router = APIRouter(
     prefix="/telegram",
@@ -144,122 +137,14 @@ async def test_job_notification(
             detail="Save job preferences first"
         )
 
-    jobs = await fetch_mock_jobs(
-        title=current_user.preferred_job_title,
-        location=current_user.preferred_job_location or "",
-        results_per_page=5
-    )
-
-    # Filter previously notified jobs
-    jobs = get_new_jobs(db, current_user.id, jobs)
-
-    if not jobs:
-        return {
-            "message": "No new jobs to notify",
-            "jobs_count": 0,
-            "matched_count": 0,
-            "mock_mode": True
-        }
-
-    # Fetch user's latest resume
-    resume = db.query(Resume).filter(
-        Resume.user_id == current_user.id
-    ).order_by(Resume.id.desc()).first()
-
-    resume_skills = []
-
-    if resume and resume.skills:
-        resume_skills = [
-            skill.strip()
-            for skill in resume.skills.split(",")
-            if skill.strip()
-        ]
-
-    # Calculate resume match scores
-    for job in jobs:
-        job["match_score"] = None
-
-        if resume_skills:
-            result = calculate_match(
-                job.get("job_description") or "",
-                resume_skills
-            )
-
-            if result["job_skills"]:
-                job["match_score"] = result["match_score"]
-
-    # Sort jobs by match score
-    jobs.sort(
-        key=lambda job: (
-            job["match_score"]
-            if job["match_score"] is not None
-            else -1
-        ),
-        reverse=True
-    )
-
-    matched_count = sum(
-        1 for job in jobs
-        if job["match_score"] is not None
-        and job["match_score"] >= 60
-    )
-
-    # Build Telegram message
-    lines = [
-        "🚀 AI Job Assistant",
-        "",
-        "🧪 TEST MODE - Demo jobs only",
-        "",
-        f"Hello {current_user.full_name}!",
-        f"🔍 Role: {current_user.preferred_job_title}",
-        f"📍 Location: {current_user.preferred_job_location or 'Any'}",
-        f"📢 Demo jobs found: {len(jobs)}",
-        f"🎯 Jobs with 60%+ match: {matched_count}",
-        ""
-    ]
-
-    for index, job in enumerate(jobs, start=1):
-        score = job["match_score"]
-
-        match_text = (
-            f"{score}%"
-            if score is not None
-            else "Not available"
-        )
-
-        lines.extend([
-            f"{index}. {job['job_title']}",
-            f"🏢 {job['company_name']}",
-            f"📍 {job['location']}",
-            f"🎯 Resume match: {match_text}",
-            ""
-        ])
-
-    if not resume_skills:
-        lines.append(
-            "Upload your resume to receive match scores."
-        )
-
-    lines.append("Open AI Job Assistant to explore jobs.")
-
-    # Send Telegram notification
-    sent = await send_telegram_message(
-        current_user.telegram_chat_id,
-        "\n".join(lines)
-    )
-
-    if not sent:
-        raise HTTPException(
-            status_code=502,
-            detail="Telegram notification failed"
-        )
-
-    # Save history only after successful delivery
-    save_sent_jobs(db, current_user.id, jobs)
-
+    try:
+        result = await notify_user(db, current_user)
+    except RuntimeError:
+        raise HTTPException(status_code=502, detail="Greenhouse unavailable") from None
+    if result["status"] == "failed":
+        raise HTTPException(status_code=502, detail="Telegram delivery failed")
     return {
-        "message": "Test notification sent successfully",
-        "jobs_count": len(jobs),
-        "matched_count": matched_count,
-        "mock_mode": True
+        **result,
+        "message": "Digest sent" if result["status"] == "sent" else "No new jobs in the last hour",
+        "mock_mode": False,
     }

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_current_user
 from app.core.resume_parser import extract_skills, extract_text_from_pdf
 from app.models.resume import Resume
+from app.models.profile import ApplicationProfile
 from app.models.user import User
 from app.schemas.resume import ResumeResponse
 
@@ -70,6 +71,12 @@ def upload_resume(
             skills=skills,
         )
         db.add(resume)
+
+    profile = db.get(ApplicationProfile, current_user.id)
+    if profile is None:
+        profile = ApplicationProfile(user_id=current_user.id)
+        db.add(profile)
+    profile.pdf = pdf_bytes
 
     db.commit()
     db.refresh(resume)
