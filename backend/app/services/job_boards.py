@@ -11,6 +11,7 @@ import httpx
 from app.core.config import settings
 from app.services.greenhouse import read_board
 from app.services.job_cache import cache_jobs, get_cached_jobs
+from app.services.remote_jobs import REMOTE_SOURCES, fetch_jobicy, fetch_himalayas
 
 logger = logging.getLogger(__name__)
 
@@ -142,23 +143,41 @@ async def read_public(client, source, board):
     return result
 
 
-async def fetch_jobs(title, location="", results_per_page=None):
+def matches_location(job, place):
+    location = job["location"].casefold()
+    if place in {"remote india", "remote (india)"}:
+        if job["source"] in REMOTE_SOURCES:
+            return True
+        return "remote" in location and any(
+            region in location for region in ("india", "worldwide", "anywhere", "apac")
+        )
+    if place == "india" and job["source"] in REMOTE_SOURCES:
+        return True
+    return place in location
+
+
+async def fetch_jobs(title, location="", results_per_page=None, include_remote=True):
+    place = location.strip().casefold()
     async with httpx.AsyncClient(timeout=25) as client:
         requests = [read_board(client, board) for board in board_names(settings.GREENHOUSE_BOARDS)]
         for source, boards in (("Lever", settings.LEVER_BOARDS), ("Ashby", settings.ASHBY_BOARDS)):
             requests.extend(read_public(client, source, board) for board in board_names(boards))
+        if include_remote and place in {"", "india", "remote", "remote india", "remote (india)"}:
+            if settings.JOBICY_ENABLED:
+                requests.append(fetch_jobicy(client))
+            if settings.HIMALAYAS_ENABLED:
+                requests.append(fetch_himalayas(client, title))
         batches = await asyncio.gather(*requests)
 
     if all(batch is None for batch in batches):
         raise RuntimeError("Job boards unavailable")
 
     words = title.casefold().split()
-    place = location.strip().casefold()
     jobs = {}
     for batch in batches:
         for job in batch or []:
             if (all(word in job["job_title"].casefold() for word in words)
-                    and place in job["location"].casefold()):
+                    and matches_location(job, place)):
                 jobs[job["source"], job["external_id"]] = job
-    results = sorted(jobs.values(), key=lambda job: job["posted_at"] or "", reverse=True)
+    results = sorted(jobs.values(), key=lambda job: (bool(job["posted_at"]), job["posted_at"] or job.get("updated_at") or ""), reverse=True)
     return results[:results_per_page]
