@@ -80,6 +80,7 @@ async def discover_jobs(
     # Calculate skill compatibility
     for job in filtered_jobs:
 
+        match_description = job.pop("_match_description", None) or job.get("job_description") or ""
         job["match_score"] = None
         job["matched_skills"] = []
         job["missing_skills"] = []
@@ -87,7 +88,7 @@ async def discover_jobs(
 
         if resume_skills:
             result = calculate_match(
-                job.get("job_description") or "",
+                match_description,
                 resume_skills
             )
 
