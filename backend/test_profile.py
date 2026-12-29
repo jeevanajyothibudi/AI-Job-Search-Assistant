@@ -26,6 +26,14 @@ class ProfileTest(unittest.TestCase):
             self.addCleanup(app.dependency_overrides.pop, get_current_user)
             data = {"first_name": "Applicant", "email": "apply@example.com"}
             self.assertEqual(client.put("/profile", json=data).status_code, 204)
+            self.assertEqual(client.put("/profile", json={**data, "us_authorized": "Maybe"}).status_code, 422)
+            answers = {"city": "Example City", "notice_days": "0", "experience_years": "0",
+                       "phone_country": "India", "us_authorized": "No", "india_authorized": "Yes"}
+            self.assertEqual(client.put("/profile", json={**data, **answers}).status_code, 204)
+            saved = client.get("/profile").json()["details"]
+            for key, value in answers.items():
+                self.assertEqual(saved[key], value)
+            self.assertEqual(saved["us_sponsorship"], "")
             with pymupdf.open() as doc:
                 doc.new_page().insert_text((50, 50), "Python SQL")
                 pdf = doc.tobytes()

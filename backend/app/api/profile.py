@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
 from sqlalchemy.orm import Session
@@ -16,6 +18,16 @@ class Details(BaseModel):
     last_name: str = Field(default="", max_length=100)
     email: EmailStr
     phone: str = Field(default="", max_length=32)
+    city: str = Field(default="", max_length=150)
+    phone_country: Literal["", "India"] = ""
+    experience_years: str = Field(default="", pattern=r"^(?:[0-9]{1,2}(?:[.][0-9]{1,2})?)?$")
+    notice_days: str = Field(default="", pattern=r"^[0-9]{0,3}$")
+    expected_salary: str = Field(default="", max_length=80)
+    relocate: Literal["", "Yes", "No"] = ""
+    india_authorized: Literal["", "Yes", "No"] = ""
+    india_sponsorship: Literal["", "Yes", "No"] = ""
+    us_authorized: Literal["", "Yes", "No"] = ""
+    us_sponsorship: Literal["", "Yes", "No"] = ""
     school: str = Field(default="", max_length=200)
     degree: str = Field(default="", max_length=120)
     discipline: str = Field(default="", max_length=120)

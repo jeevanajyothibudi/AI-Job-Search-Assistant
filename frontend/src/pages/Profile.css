@@ -3,6 +3,8 @@
 .cq-profile p { margin: 12px 0 20px; line-height: 1.5; color: #475569; }
 .cq-profile form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 18px; }
 .cq-profile label { font-size: .95rem; font-weight: 600; min-width: 0; }
-.cq-profile input { display: block; width: 100%; padding: 11px; margin-top: 6px; border: 1px solid #acb8ce; border-radius: 8px; font-weight: 400; background: white; color: #162745; }
+.cq-profile input, .cq-profile select { display: block; width: 100%; padding: 11px; margin-top: 6px; border: 1px solid #acb8ce; border-radius: 8px; font-weight: 400; background: white; color: #162745; }
 .cq-profile button { padding: 14px; background: #4438bb; color: white; border: none; border-radius: 10px; font-weight: 600; }
 .cq-profile form p { overflow-wrap: anywhere; grid-column: 1/-1; margin: 0; }
+
+.cq-profile h2 { grid-column: 1/-1; font-size: 1.25rem; border-top: 1px solid #dae0ea; padding-top: 20px; margin-top: 6px; }
