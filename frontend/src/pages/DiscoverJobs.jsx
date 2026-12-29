@@ -17,6 +17,7 @@ export default function DiscoverJobs() {
 
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
+  const [remoteIndia, setRemoteIndia] = useState(false);
   const [experience, setExperience] = useState("all");
   const [limit, setLimit] = useState("10");
   const [freshness, setFreshness] = useState("all");
@@ -93,7 +94,7 @@ useEffect(() => {
     try {
       const params = new URLSearchParams({
         title: title.trim(),
-        location: location.trim(),
+        location: remoteIndia ? "Remote India" : location.trim(),
         experience_level: experience,
         freshness,
         limit,
@@ -209,11 +210,21 @@ useEffect(() => {
           onChange={(e) => setTitle(e.target.value)}
         />
 
+        <select
+          aria-label="Work location"
+          value={remoteIndia ? "remote" : "any"}
+          onChange={(e) => setRemoteIndia(e.target.value === "remote")}
+        >
+          <option value="any">Any / city</option>
+          <option value="remote">Remote — India / APAC</option>
+        </select>
+
         <input
           type="text"
-          placeholder="Location"
+          placeholder={remoteIndia ? "India / APAC" : "City or country"}
           aria-label="Location"
-          value={location}
+          disabled={remoteIndia}
+          value={remoteIndia ? "" : location}
           maxLength={100}
           onChange={(e) => setLocation(e.target.value)}
         />
@@ -284,10 +295,14 @@ useEffect(() => {
             Showing {jobs.length} of {totalFetched} fetched jobs
           </p>
 
-          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Greenhouse, Lever and Ashby · Apply opens the employer’s page. Autofill supports Greenhouse only. Review and submit yourself."}</p>
+          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Greenhouse, Lever, Ashby, Jobicy and Himalayas · Apply opens the original listing or employer form. Autofill supports Greenhouse only. Review and submit yourself."}</p>
 
           {freshness !== "all" && !mockMode && (
-            <p>Choose Any time to include Lever and other undated jobs.</p>
+            <p>Choose Any time to include Lever and Himalayas jobs. Jobicy has a publication delay.</p>
+          )}
+
+          {!mockMode && jobs.some((job) => job.source === "Jobicy" || job.source === "Himalayas") && (
+            <p>Remote listings are sourced from <a href="https://jobicy.com" target="_blank" rel="noreferrer">Jobicy</a> and <a href="https://himalayas.app" target="_blank" rel="noreferrer">Himalayas</a>. Confirm country and timezone eligibility before applying.</p>
           )}
 
           <p>
@@ -348,7 +363,9 @@ useEffect(() => {
 
             {job.posted_at
               ? <small>{job.source === "Ashby" ? "Last published" : "Posted"} {new Date(job.posted_at).toLocaleString()}</small>
-              : <small>Publication date unavailable</small>}
+              : job.updated_at
+                ? <small>Last updated {new Date(job.updated_at).toLocaleString()} (publication date unavailable)</small>
+                : <small>Publication date unavailable</small>}
             <p className="job-description">
               {job.job_description ||
                 "Description not available."}
@@ -446,7 +463,9 @@ useEffect(() => {
             </div>
 
             <small>
-              Source: {job.source || "Unknown"}
+              Source: {job.source_url && /^https:\/\//i.test(job.source_url)
+                ? <a href={job.source_url} target="_blank" rel="noopener noreferrer">{job.source === "Jobicy" ? "Jobs powered by Jobicy" : job.source}</a>
+                : job.source || "Unknown"}
             </small>
 
             <div className="discover-actions">
