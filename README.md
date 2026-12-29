@@ -7,7 +7,7 @@ A full-stack job search and application tracking platform that discovers job opp
 ## ✨ Features
 
 - **Authentication:** Registration and login with bcrypt-hashed passwords, JWT access tokens and login rate limiting.
-- **Live Job Discovery:** Discover external job opportunities using the Greenhouse Job Board API.
+- **Live Job Discovery:** Discover external job opportunities using public Greenhouse, Lever, Ashby, Jobicy and Himalayas job boards.
 - **Job Filtering:** Search opportunities and filter by experience.
 - **Application Tracking:** Create, view, update and delete job applications.
 - **Resume Parsing:** Upload PDF resumes and extract technical skills using PyMuPDF.
@@ -40,7 +40,7 @@ A full-stack job search and application tracking platform that discovers job opp
 | Authentication | JWT, bcrypt, passlib |
 | Rate Limiting | slowapi |
 | Resume Parsing | PyMuPDF |
-| Job Discovery | Greenhouse Job Board API |
+| Job Discovery | Greenhouse, Lever, Ashby, Jobicy and Himalayas public APIs |
 | Skill Matching | Python, Regular Expressions, Skill Aliases |
 | Version Control | Git, GitHub |
 
@@ -262,15 +262,57 @@ GitHub: [@jeevanajyothibudi](https://github.com/jeevanajyothibudi)
 ---
 
 Built with Python, React and a love for anime. ⚔️🏴‍☠️
-### Greenhouse discovery and alerts
+### Multi-provider discovery and alerts
 
 The default public boards are Twilio, Cloudflare, Rubrik and Stripe. Set
 `GREENHOUSE_BOARDS` to a comma-separated list of board tokens to override them.
-Search matches title words and a location substring. Publication filters use
-`first_published`, never an edit date. Choose All to include undated jobs.
+Lever starts with Sprinto (`LEVER_BOARDS=Sprinto`), and Ashby starts with
+Sarvam (`ASHBY_BOARDS=sarvam`). These are free, read-only public APIs for
+configured employer boards, not global job search APIs. Set either board
+variable to a comma-separated list of employer board names, or an empty string
+to disable that provider. No API key is required. Only public, listed Ashby
+postings are included.
+
+Search combines the available boards and matches title words and a location
+substring. The date filter uses Greenhouse `first_published` and Ashby
+`publishedAt` (last publication, which can be a republication). Lever's
+`createdAt` does not establish publication time; Lever and any other undated
+jobs appear only with Any time (the default). The hourly alert excludes undated
+postings and prevents repeat alerts using the provider and external job ID.
+New providers open the employer's application form for manual completion;
+the Chrome autofill extension remains Greenhouse-only.
 The worker checks only the previous hour at 10:00, 14:30, 18:00 and 22:30 IST.
 Jobs outside those windows remain searchable. No new listings means no alert.
 A match requires at least 60% coverage of recognized job skills.
+
+### Remote jobs (India / APAC)
+
+Choose **Remote — India / APAC** in Discover Jobs, or enter `Remote India` as
+the location. A blank location or India also includes the remote providers;
+city-specific searches do not request the remote feeds. Generic `Remote`
+includes the same curated feeds plus remote employer-board jobs worldwide.
+
+- **Jobicy**: free public `/api/jobs` feed, targeting APAC and Anywhere
+  (there is no India-only geography slug). Refresh at most once per hour per
+  running backend process, with up to three cursor pages of 100 per refresh.
+  No scheduled polling. Publication dates are real but the feed has a three-hour
+  delay and a seven-day window. Confirm employer eligibility for India.
+- **Himalayas**: free targeted keyword search with `country=IN`, up to three
+  pages of 20 results, cached for one hour per query. Country and timezone
+  restrictions are checked locally and expired listings are excluded. Its
+  `pubDate` is a last-update timestamp, so these jobs only appear with
+  **Any time**, not strict publication-date filters. No key is needed for
+  testing; an optional free read-only `HIMALAYAS_API_KEY` can be stored in
+  the backend environment for higher limits.
+- Set `JOBICY_ENABLED=false` or `HIMALAYAS_ENABLED=false` to disable either.
+  Both sources preserve original listing/application links and attribution.
+  Job excerpts are displayed; full text is used internally for skill and
+  experience matching. Saved application history retains the excerpt.
+- The existing one-hour Telegram worker does not query these feeds: Jobicy's
+  delay and Himalayas' update timestamps cannot reliably support that window.
+  Remote sources are available in Discover Jobs, with manual application flows.
+- The cache is in-process (not shared across restarts or replicas). Results
+  are bounded coverage, not a complete inventory of all remote jobs.
 
 ### Application profile and Chrome extension
 

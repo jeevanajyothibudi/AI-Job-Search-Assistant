@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.models.user import User
 from app.models.resume import Resume
 from app.core.matcher import calculate_match
-from app.services.greenhouse import fetch_jobs
+from app.services.job_boards import fetch_jobs
 from app.services.job_filter import filter_by_freshness
 from app.services.telegram_service import send_telegram_message
 from app.services.notification_history import (
@@ -39,7 +39,8 @@ async def notify_user(db: Session, user: User):
     # Fetch real jobs
     jobs = await fetch_jobs(
         title=user.preferred_job_title,
-        location=user.preferred_job_location or ""
+        location=user.preferred_job_location or "",
+        include_remote=False  # Remote feed data is delayed or only last-updated.
     )
 
     logger.info("Total jobs fetched: %s", len(jobs))
@@ -79,7 +80,7 @@ async def notify_user(db: Session, user: User):
         f"📍 Location: {user.preferred_job_location or 'Any'}",
         f"🔔 New jobs found: {len(new_jobs)}",
         f"🎯 Resume matches (60%+): {matched}" if skills else "Resume matches unavailable. Upload a resume with skills.",
-        "⏰ Posted within the last hour",
+        "⏰ Published within the last hour (Ashby may include republished jobs)",
         ""
     ]
 

@@ -21,7 +21,7 @@ def get_cached_jobs(key):
     return deepcopy(cached["jobs"])
 
 
-def cache_jobs(key, jobs):
+def cache_jobs(key, jobs, ttl=CACHE_TTL):
     now = monotonic()
 
     # Remove expired entries
@@ -36,5 +36,5 @@ def cache_jobs(key, jobs):
 
     job_cache[key] = {
         "jobs": deepcopy(jobs),
-        "expires_at": now + CACHE_TTL
+        "expires_at": now + ttl
     }

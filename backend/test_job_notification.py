@@ -67,6 +67,44 @@ class TestJobNotification(unittest.IsolatedAsyncioTestCase):
             send.assert_awaited_once()
             save.assert_called_once()
 
+    async def test_ashby_publication_and_undated_lever_notifications(self):
+
+        from datetime import timedelta
+        from app.services.job_boards import normalize
+
+        now = datetime.now(timezone.utc)
+        ashby = normalize("Ashby", "test", {
+            "id": "123", "title": "Python Developer",
+            "location": "Hyderabad", "isListed": True,
+            "publishedAt": (now - timedelta(minutes=10)).isoformat(),
+            "jobUrl": "https://jobs.ashbyhq.com/test/123",
+            "applyUrl": "https://jobs.ashbyhq.com/test/123/application",
+            "descriptionPlain": "Python",
+        })
+        lever = normalize("Lever", "test", {
+            "id": "123", "text": "Python Developer",
+            "categories": {"location": "Hyderabad"},
+            "createdAt": int(now.timestamp() * 1000),
+            "hostedUrl": "https://jobs.lever.co/test/123",
+            "descriptionPlain": "Python",
+        })
+        query = self.db.query.return_value.filter.return_value
+        query.first.return_value = SimpleNamespace(skills="Python")
+        query.all.return_value = []
+
+        with (
+            patch(f"{MODULE}.fetch_jobs", return_value=[ashby, lever, ashby]),
+            patch(f"{MODULE}.send_telegram_message", return_value=True) as send,
+            patch(f"{MODULE}.save_sent_jobs") as save,
+        ):
+            result = await notify_user(self.db, self.user)
+
+        self.assertEqual(result["jobs_count"], 1)
+        self.assertEqual(save.call_args.args[2], [ashby])
+        self.assertIn("jobs.ashbyhq.com", send.await_args.args[1])
+        self.assertNotIn("jobs.lever.co", send.await_args.args[1])
+
+
     async def test_no_new_jobs(self):
 
         with (

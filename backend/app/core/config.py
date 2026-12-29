@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     GREENHOUSE_BOARDS: str = "twilio,cloudflare,rubrik,stripe"
+    LEVER_BOARDS: str = "Sprinto"
+    ASHBY_BOARDS: str = "sarvam"
+    JOBICY_ENABLED: bool = True
+    HIMALAYAS_ENABLED: bool = True
+    HIMALAYAS_API_KEY: str = ""
 
     # Mock job configuration
     MOCK_JOBS_ENABLED: bool = False

@@ -8,7 +8,7 @@ from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.models.resume import Resume
 from app.core.matcher import calculate_match
-from app.services.greenhouse import fetch_jobs
+from app.services.job_boards import fetch_jobs
 from app.services.job_filter import filter_jobs,filter_by_freshness
 from app.core.config import settings
 from app.services.mock_job_service import fetch_mock_jobs
@@ -80,6 +80,7 @@ async def discover_jobs(
     # Calculate skill compatibility
     for job in filtered_jobs:
 
+        match_description = job.pop("_match_description", None) or job.get("job_description") or ""
         job["match_score"] = None
         job["matched_skills"] = []
         job["missing_skills"] = []
@@ -87,7 +88,7 @@ async def discover_jobs(
 
         if resume_skills:
             result = calculate_match(
-                job.get("job_description") or "",
+                match_description,
                 resume_skills
             )
 
