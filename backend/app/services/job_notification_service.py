@@ -39,7 +39,8 @@ async def notify_user(db: Session, user: User):
     # Fetch real jobs
     jobs = await fetch_jobs(
         title=user.preferred_job_title,
-        location=user.preferred_job_location or ""
+        location=user.preferred_job_location or "",
+        include_remote=False  # Remote feed data is delayed or only last-updated.
     )
 
     logger.info("Total jobs fetched: %s", len(jobs))
