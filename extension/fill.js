@@ -64,7 +64,7 @@ async function choose(input, matches, query = "") {
     }
   }
   if (query) write(input, query);
-  for (let n = 0; n < (query ? 55 : 12); n++) {
+  for (let n = 0; n < (query ? 120 : 12); n++) {
     await pause(100);
     if (!input.isConnected || document.activeElement !== input || input.value !== query) return false;
     const list = document.getElementById(input.getAttribute("aria-controls") || "react-select-" + input.id + "-listbox");
@@ -106,7 +106,7 @@ async function fillMenus(form, details) {
       const result = text.split(",").map(clean);
       return parts.length > 0 && result[0] === parts[0] && parts.every(part => result.includes(part));
     };
-    if (parts.length && await choose(form.querySelector("#candidate-location"), sameCity, parts[0])) count++;
+    if (parts.length && await choose(form.querySelector("#candidate-location"), sameCity, city.split(",")[0].trim())) count++;
   }
   for (const input of form.querySelectorAll('input[role="combobox"][id^="question_"],select')) {
     const key = preference(input.labels?.[0]?.textContent || input.getAttribute("aria-label"));
@@ -150,7 +150,9 @@ async function populate(form, details, pdf) {
     resume.dispatchEvent(new Event("change", { bubbles: true }));
   }
   count += await fillMenus(form, details);
-  notice("CareerQuest filled " + count + " fields. Check your PDF and remaining questions, then submit yourself.");
+  const locationField = form.querySelector("#candidate-location");
+  const cityHint = details.city && locationField && !selected(locationField) ? "Select your city manually. " : "";
+  notice("CareerQuest filled " + count + " fields. " + cityHint + "Check your PDF and remaining questions, then submit yourself.");
 }
 
 chrome.runtime.onMessage.addListener(async ({ path, details, pdf, error }) => {
