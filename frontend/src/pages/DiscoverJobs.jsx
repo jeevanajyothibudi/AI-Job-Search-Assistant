@@ -3,6 +3,8 @@ import { apiRequest } from "../api";
 import "./DiscoverJobs.css";
 import { useState, useEffect } from "react";
 
+const jobKey = (job) => JSON.stringify([job.source, String(job.external_id)]);
+
 const experienceLabels = {
   entry_level: "Entry Level",
   one_year_required: "1 Year Required",
@@ -17,7 +19,7 @@ export default function DiscoverJobs() {
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("all");
   const [limit, setLimit] = useState("10");
-  const [freshness, setFreshness] = useState("1h");
+  const [freshness, setFreshness] = useState("all");
   const [mockMode, setMockMode] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [totalFetched, setTotalFetched] = useState(0);
@@ -42,11 +44,11 @@ useEffect(() => {
 
       savedJobs.forEach((job) => {
         if (
-          job.source === "Greenhouse" &&
+          job.source &&
           job.external_id &&
           job.status !== "Saved"
         ) {
-          statuses[String(job.external_id)] = job.status;
+          statuses[jobKey(job)] = job.status;
         }
       });
 
@@ -133,7 +135,7 @@ useEffect(() => {
 
   const externalId = String(job.external_id);
 
-  setApplyingId(externalId);
+  setApplyingId(jobKey(job));
   setError("");
 
   try {
@@ -149,7 +151,7 @@ useEffect(() => {
         location: job.location?.slice(0, 150) || null,
         job_description: job.job_description || null,
         job_url: job.job_url || null,
-        source: "Greenhouse",
+        source: job.source,
         external_id: externalId,
         status: "Applied",
       }),
@@ -157,7 +159,7 @@ useEffect(() => {
 
     setAppliedJobs((previous) => ({
       ...previous,
-      [externalId]: savedJob.status,
+      [jobKey(job)]: savedJob.status,
     }));
   } catch (err) {
     setError(err.message || "Unable to save application.");
@@ -282,7 +284,11 @@ useEffect(() => {
             Showing {jobs.length} of {totalFetched} fetched jobs
           </p>
 
-          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Greenhouse jobs · Apply opens the employer’s page. With the extension, supported forms autofill. Review and submit yourself."}</p>
+          <p>{mockMode ? "Demo mode — fictional jobs for testing only." : "Greenhouse, Lever and Ashby · Apply opens the employer’s page. Autofill supports Greenhouse only. Review and submit yourself."}</p>
+
+          {freshness !== "all" && !mockMode && (
+            <p>Choose Any time to include Lever and other undated jobs.</p>
+          )}
 
           <p>
             Skill scores are based on detected keywords,
@@ -319,7 +325,7 @@ useEffect(() => {
         {jobs.map((job, index) => (
           <article
             className="discover-card"
-            key={job.external_id || index}
+            key={job.external_id ? jobKey(job) : index}
           >
             <span
               className={`experience-badge ${
@@ -340,7 +346,9 @@ useEffect(() => {
               📍 {job.location || "Location not specified"}
             </p>
 
-            {job.posted_at && <small>Posted {new Date(job.posted_at).toLocaleString()}</small>}
+            {job.posted_at
+              ? <small>{job.source === "Ashby" ? "Last published" : "Posted"} {new Date(job.posted_at).toLocaleString()}</small>
+              : <small>Publication date unavailable</small>}
             <p className="job-description">
               {job.job_description ||
                 "Description not available."}
@@ -438,7 +446,7 @@ useEffect(() => {
             </div>
 
             <small>
-              Source: {job.source || "Greenhouse"}
+              Source: {job.source || "Unknown"}
             </small>
 
             <div className="discover-actions">
@@ -446,7 +454,7 @@ useEffect(() => {
     /^https?:\/\//i.test(job.job_url) && (
       <a
         href={job.job_url}
-        data-careerquest-apply="true"
+        data-careerquest-apply={job.source === "Greenhouse" ? "true" : undefined}
         target="_blank"
         rel="noopener noreferrer"
         className="open-job-button"
@@ -462,13 +470,13 @@ useEffect(() => {
       mockMode || job.source === "Mock" ||
       applyingId !== null ||
       !job.external_id ||
-      Boolean(appliedJobs[String(job.external_id)])
+      Boolean(appliedJobs[jobKey(job)])
     }
     onClick={() => handleMarkApplied(job)}
   >
-    {appliedJobs[String(job.external_id)]
-      ? `✓ ${appliedJobs[String(job.external_id)]}`
-      : applyingId === String(job.external_id)
+    {appliedJobs[jobKey(job)]
+      ? `✓ ${appliedJobs[jobKey(job)]}`
+      : applyingId === jobKey(job)
       ? "Saving..."
       : "✓ Mark as Applied"}
   </button>
