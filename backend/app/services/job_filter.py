@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 def classify_experience(job):
     title = (job.get("job_title") or "").lower()
-    description = (job.get("job_description") or "").lower()
+    description = (job.get("_match_description") or job.get("job_description") or "").lower()
 
     senior_pattern = (
         r"\b(senior|sr|lead|principal|manager|"
@@ -26,6 +26,9 @@ def classify_experience(job):
         description
     )
 
+    if job.get("provider_experience_level") == "experienced":
+        return "experienced"
+
     if experience:
         minimum_years = max(map(int, experience))
 
@@ -44,6 +47,9 @@ def classify_experience(job):
     )
 
     if re.search(entry_pattern, title):
+        return "entry_level"
+
+    if job.get("provider_experience_level") == "entry_level":
         return "entry_level"
 
     return "unknown"
