@@ -8,7 +8,7 @@ from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.models.resume import Resume
 from app.core.matcher import calculate_match
-from app.services.greenhouse import fetch_jobs
+from app.services.job_boards import fetch_jobs
 from app.services.job_filter import filter_jobs,filter_by_freshness
 from app.core.config import settings
 from app.services.mock_job_service import fetch_mock_jobs
