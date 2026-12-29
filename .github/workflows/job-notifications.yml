@@ -50,7 +50,7 @@ jobs:
           echo "SECRET_KEY=$KEY" >> "$GITHUB_ENV"
 
       - name: Run notification tests
-        run: python -m unittest test_job_notification test_greenhouse -v
+        run: python -m unittest test_job_notification test_greenhouse test_job_boards -v
 
       - name: Run notification worker
         run: python -m app.services.notification_worker
